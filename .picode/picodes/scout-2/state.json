@@ -1,0 +1,25 @@
+{
+  "id": "scout-2",
+  "pid": 36690,
+  "cwd": "/Users/kentaylor/developer/fromai",
+  "parent": "coordinator",
+  "role": "scout",
+  "sessionFile": "/Users/kentaylor/.pi/agent/sessions/--Users-kentaylor-developer-fromai--/2026-07-31T17-15-27-855Z_019fb92c-7aef-7d35-bdaa-9ede4865499d.jsonl",
+  "state": "done",
+  "status": "running",
+  "holdReason": null,
+  "obligations": [],
+  "owed": [],
+  "barriers": [],
+  "startedAt": "2026-07-31T17:15:31.798Z",
+  "lastSeen": "2026-07-31T17:19:51.826Z",
+  "updatedAt": "2026-07-31T17:19:51.826Z",
+  "capabilities": [
+    "urgency",
+    "barriers",
+    "deliverAfter",
+    "expiresAt",
+    "journal",
+    "canary"
+  ]
+}

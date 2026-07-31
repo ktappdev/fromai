@@ -5,3 +5,10 @@ Done: Implemented all 9 fixes in backend/gamification.go, backend/main.go, and f
 Doing: Awaiting coordinator review/feedback on the submitted fixes
 Next: Address any coordinator feedback or move to next task
 Blockers: none
+
+<!-- 2026-07-31 17:22 -->
+Working on: Rewriting AGENTS.md to accurately reflect the real fromai app
+Done: Full rewrite of AGENTS.md with corrected product description, two agent integration paths, verified route table, collections, auth model, gamification, Telegram, CLI, frontend routes, env vars, and project structure
+Doing: Nothing — task complete
+Next: Awaiting coordinator confirmation or next task
+Blockers: none

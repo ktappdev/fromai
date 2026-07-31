@@ -2,7 +2,16 @@
 
 ## Project Description
 
-**fromai** is a coding task manager where users create tasks with starter code and edit them in a Monaco editor. SvelteKit frontend (Svelte 5 runes mode) talks to a PocketBase v0.39.0 Go backend. All data persists to SQLite via PocketBase. Frontend is client-side only (no SSR).
+**fromai** is a coding task manager where **AI agents assign real coding tasks to humans**. Agents spot scoped real-code work mid-implementation (a function, bug fix, refactor) → create a task via the `fai` CLI (or external REST API) → report the task ID and continue working async → the human solves it in a Monaco editor and submits → on user request, the agent grades it (rubric-driven) → gamification tracks progress (streaks, badges, stats).
+
+- **Humans are the learners/doers.** Agents are task creators + graders.
+- **Agents drive the primary flow.** Humans can also create tasks manually via `/new` (fallback, e.g. when no daily challenge), but that's not the core loop.
+- SvelteKit frontend (Svelte 5 runes mode) talks to a PocketBase v0.39.0 Go backend. All data persists to SQLite via PocketBase. Frontend is client-side only (no SSR).
+
+## Two Agent Integration Paths
+
+1. **`fai` CLI (primary, per-user)**: The agent uses the *human's* API key (`X-API-Key` header) → operates the SAME account → hits the `/api/tasks` surface. `fai` shares the human's identity; the human sees the tasks in their dashboard.
+2. **External REST API (static key)**: `EXTERNAL_API_KEY` env var → `/api/external/*` surface → agent creates tasks FOR any `user_id`, lists users, grades. Per-user keys are deliberately rejected here. `GET /api/external/help` is unauthenticated (self-documenting).
 
 ## Commands
 
@@ -32,18 +41,19 @@ cd backend && go run main.go   # Start PocketBase server (port 8090)
 - Plain HTML/CSS with Svelte — no UI kits, no form libraries
 
 ### Frontend Patterns
-- **Client-side only**: No SSR, no `+page.server.ts`. Guard `localStorage` with `typeof window !== 'undefined'`
+- **Client-side only**: No SSR, no `+page.server.ts`, no route guards — soft `onMount` redirects. Guard `localStorage` with `typeof window !== 'undefined'`
 - **Data fetching**: All in `.svelte` files via SvelteKit `load()` or direct effects
 - **PocketBase client**: Use `PocketBaseClient` class from `frontend/src/lib/pocketbase.ts` — not raw fetch
-- **Auth token**: Stored in localStorage as raw string (no "Bearer " prefix)
-- **Monaco editor**: Loaded from CDN, not bundled
+- **Auth token**: Stored in PocketBase SDK `authStore` (NOT raw localStorage string; legacy `pb_token` migrated into `authStore` on startup). Raw token, NO "Bearer " prefix.
+- **Monaco editor**: Loaded from CDN (v0.52.2, `vs-dark` theme), not bundled. Ctrl+S saves, Finish submits, read-only when completed.
 
 ### Backend Patterns
-- All custom routes in `backend/main.go` (~180 lines)
-- Routes use `apis.RequireAuth()` wrapper with `.Bind()` for auth
+- Custom routes split across `backend/main.go`, `gamification.go`, `challenges.go`, `challenge_seeds.go`, `telegram.go`
+- Routes use `apis.RequireAuth()` wrapper with `.Bind()` for auth; `optionalAPIKeyAuth(app)` middleware runs before `RequireAuth` for per-user API keys
 - Read authenticated user via `e.Auth`
 - CORS set manually per handler
 - Single PocketBase binary with embedded assets
+- Collections auto-ensured at OnServe startup (see Collections below)
 
 ## PocketBase Gotchas (Critical)
 
@@ -61,9 +71,75 @@ See `POCKETBASE_GOTCHAS.md` for complete reference. It covers both API migration
 10. **Route registration**: `se.Router.GET("/path", handler).Bind(apis.RequireAuth())` inside `app.OnServe().BindFunc()`
 11. **Production encryption**: Set `PB_ENCRYPTION_KEY` env var before first run to encrypt SMTP passwords, OAuth2 secrets at rest (cannot be retrofitted)
 
-## Collection Setup
+## Collections
 
-See `SETUP_POCKETBASE.md` for step-by-step PocketBase collection creation.
+Auto-ensured at OnServe startup — manual setup via `SETUP_POCKETBASE.md` is largely obsolete but kept as reference.
+
+- **tasks**: `title`, `description`, `starter_code`, `code`, `language`, `status` (pending/completed), `archived`, `user` (rel → users), `created_at`, `updated_at`, `grade`, `feedback`, `completed_at`. Rules: `user = @request.auth.id`
+- **users**: + `api_key` (hidden, auto-gen 32-byte hex on signup via OnRecordCreate hook), `telegram_chat_id`
+- **user_stats**: `user` (rel), `current_streak`, `best_streak`, `last_activity_date`, `total_tasks_completed`, `badges` (JSON), `languages_used` (JSON)
+- **daily_challenges**: `title`, `description`, `starter_code`, `language` (select), `difficulty` (select easy/medium/hard), `category` (select), `date`, `is_active`, `tags` (JSON). Public read.
+- **challenge_completions**: `user` (rel), `challenge` (rel), `task` (rel optional), `completed_at`, `grade`, `feedback`, `time_seconds`
+- **telegram_verifications**: `code`, `chat_id`, `expires_at`, `used_at` (internal-only, locked)
+
+## API Surface
+
+Registered in `backend/main.go:322-354`. See `API_REFERENCE.md` for full detail.
+
+### Internal routes (JWT or per-user API key via `optionalAPIKeyAuth` + `apis.RequireAuth`)
+
+| Method | Route | Notes |
+|---|---|---|
+| GET | `/api/tasks` | list owner's non-archived, limit 100 |
+| GET | `/api/tasks/{id}` | get (archived → 404) |
+| POST | `/api/tasks` | create `{title, description, starter_code, language}`; `code`=starter_code, `status`=pending |
+| PATCH | `/api/tasks/{id}` | updates ONLY `code` field (NOT `starter_code`) |
+| POST | `/api/tasks/{id}/submit` | `status`=completed, `completed_at` (first time only, idempotent), gamification pipeline + `evaluateBadges` |
+| POST | `/api/tasks/{id}/grade` | grade + feedback, Telegram notify, `challenge_completions` backfill, badge re-eval |
+| POST | `/api/tasks/{id}/archive` | `archived`=true |
+| DELETE | `/api/tasks/{id}` (alias POST `/api/tasks/{id}/delete`) | hard delete |
+| GET | `/api/me` | user export |
+| GET/POST | `/api/me/api-key` | JWT only; GET returns/generates, POST regenerates |
+| GET | `/api/me/stats` | stats + badges + badge catalog with progress |
+| GET | `/api/challenges/today`, GET `/api/challenges`, POST `/api/challenges/{id}/start` | daily challenges |
+| GET | `/api/me/telegram/status`, POST `/api/me/telegram/verify`, POST `/api/telegram/unsubscribe` | Telegram link |
+
+### External routes (static `EXTERNAL_API_KEY` via `X-API-Key` only)
+
+| Method | Route | Notes |
+|---|---|---|
+| POST | `/api/external/tasks` | create for `{user_id, title, description, starter_code, language}` |
+| GET | `/api/external/tasks` | list (filter `user_id`/`status`/`include_archived`) |
+| GET | `/api/external/tasks/{id}` | any task (agent reads human's code) |
+| POST | `/api/external/tasks/{id}/grade` | grade, runs `runGamificationPipeline` + `evaluateBadges` |
+| GET | `/api/external/users` | list all users (agent discovers targets) |
+| GET | `/api/external/help` | unauthenticated, self-documenting |
+
+## Auth Model
+
+- **JWT**: PocketBase SDK `authStore` (not raw localStorage string — legacy `pb_token` migrated into authStore). `Authorization` header, raw token, NO "Bearer " prefix. Expires after 120h.
+- **Per-user API key**: `X-API-Key` header, auto-generated 32-byte hex on signup, stored plaintext in `users.api_key`. Same identity as JWT. `optionalAPIKeyAuth` middleware runs before `RequireAuth`. Keys don't expire; regenerable from `/settings`.
+- **External static key**: `EXTERNAL_API_KEY` env, `/api/external/*` only, per-user keys rejected.
+
+## Task Lifecycle
+
+create (agent via fai/external, OR human via `/new`) → human edits code (PATCH `code` only) → human submits (`status`=completed, gamification on FIRST completion) → agent grades (grade + feedback, challenge backfill, badge re-eval, Telegram) → archive/delete.
+
+Status is only `pending` or `completed` — there's no submitted/graded state; grade presence implies graded.
+
+## Gamification
+
+10 badges (all in `backend/gamification.go`): `first_task` (First Steps), `streak_3` (On Fire), `streak_7` (Week Warrior), `streak_30` (Monthly Master), `perfect_five` (5 A grades in a row), `speed_runner` (5 tasks under 10 min each), `polyglot` (5 languages), `algorithm_master` (10 algorithm tasks), `daily_champion` (7 daily challenges), `century` (100 tasks).
+
+Triggered on submit, grade (internal + external), and stats fetch. Streaks are UTC-day based. Telegram notify on badge earn.
+
+## Daily Challenges
+
+`/api/challenges/today` returns the active challenge; `start` creates a task + `challenge_completions` row; grade backfills completion.
+
+## Telegram
+
+Bot `@official_faibot`. `/start` issues a 6-digit code → verify via `/api/me/telegram/verify`. `notifyUser` fires on task create / grade / badge earn. Requires `TELEGRAM_BOT_TOKEN` env var. Polling-based (no webhooks). Implementation in `backend/telegram.go`.
 
 ## CLI (Agent Interface)
 
@@ -93,7 +169,7 @@ fai whoami
 fai task create --title "Sort Array" --starter-code "// TODO" --language typescript
 fai task list
 fai task get <id>
-fai task update <id> --code "..."
+fai task update <id> --code "..."        # sets the `code` field — human's working code, NOT starter_code
 fai task submit <id>                   # human action
 fai task grade <id> --grade "A" --feedback "nice work"
 fai task delete <id>                    # archive by default
@@ -103,6 +179,12 @@ fai task poll <id> --interval 10s --timeout 5m
 ```
 
 All commands accept `--json` for raw JSON output. Auth supports both `--api-key` (X-API-Key header) and `--token` (Authorization header, JWT). If neither is set, the CLI reads from config file.
+
+**Async default**: create → report ID → continue. Poll only if user explicitly asks to wait.
+
+**Grading**: user-triggered. Diff `starter_code` vs `code` first. Rubrics (code + pseudo-code) in `skills/fromai/SKILL.md`. D/F feedback must include solution.
+
+**Difficulty**: agent-determined by user history — 0-2 tasks easy, 3-9 medium, 10+ hard; drop a level on D/F streak. No CLI flag.
 
 ### Library usage (Go)
 
@@ -132,7 +214,29 @@ Two mechanisms:
 
 API keys are auto-generated on signup and can be regenerated from the settings page.
 
+Default base URL: `https://fromai-backend.lyricut.com` (override with `--base-url` or `FROMAI_BASE_URL`).
+
 See `cli/README.md` for full reference.
+
+## Frontend Routes
+
+All client-side only, no SSR, no `+page.server.ts`, no route guards — soft `onMount` redirects.
+
+- `/` — dashboard (unauthed hero; authed: streak banner, today's challenge, badge preview)
+- `/[id]` — task detail + Monaco editor (CDN v0.52.2, vs-dark, Ctrl+S save, Finish = submit, read-only when completed)
+- `/new` — manual task creation (human fallback)
+- `/stats` — streak, 90-day heatmap, grade bars, languages, recent tasks
+- `/badges` — 10-badge catalog with progress bars
+- `/settings` — API key view/copy/regenerate, Telegram verify, skill download
+- `/login`, `/install`, `/how-it-works`
+
+Realtime: layout subscribes to `tasks` collection; task page subscribes per-id; `BadgeToast` subscribes to `user_stats`.
+
+## Env Vars
+
+- **Frontend**: `VITE_POCKETBASE_URL` (default `http://127.0.0.1:8090`)
+- **Backend**: `PUBLIC_URL`, `EXTERNAL_API_KEY`, `PB_ENCRYPTION_KEY` (set before first run), `TELEGRAM_BOT_TOKEN`
+- **CLI**: `FROMAI_BASE_URL`, `FROMAI_TOKEN`
 
 ## Project Structure
 
@@ -144,12 +248,17 @@ fromai/
 │   ├── package.json       # Frontend deps
 │   └── ecosystem.config.js (root)
 ├── backend/               # PocketBase v0.39.0
-│   ├── main.go            # Go server + custom routes
+│   ├── main.go            # ~1159 lines: routes, handlers, auth, collections
+│   ├── gamification.go    # ~695 lines: badges, streaks, stats
+│   ├── challenges.go      # ~253 lines: daily challenges
+│   ├── challenge_seeds.go # ~283 lines: seed data
+│   ├── telegram.go        # ~441 lines: Telegram bot integration
 │   ├── pb_data/           # SQLite database
 │   └── ecosystem.config.js
-├── cli/                   # Go CLI (fai)
+├── cli/                   # fai CLI + client library
+├── skills/fromai/SKILL.md # agent skill guide
 ├── Caddyfile              # Reverse proxy config
-└── docs...                # AGENTS.md, README.md, etc.
+└── docs...                # AGENTS.md, README.md, POCKETBASE_GOTCHAS.md, SETUP_POCKETBASE.md, API_REFERENCE.md, AI_AGENT_GUIDE.md
 ```
 
 ## Deployment
@@ -167,7 +276,7 @@ pm2 start ecosystem.config.js
 ```
 
 Both configs set env vars with placeholders — fill in secrets before deploying:
-- `PB_ENCRYPTION_KEY`, `PUBLIC_URL`, `EXTERNAL_API_KEY` in `backend/ecosystem.config.js`
+- `PB_ENCRYPTION_KEY`, `PUBLIC_URL`, `EXTERNAL_API_KEY`, `TELEGRAM_BOT_TOKEN` in `backend/ecosystem.config.js`
 
 ### Caddy
 
