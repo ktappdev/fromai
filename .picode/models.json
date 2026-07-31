@@ -1,0 +1,14 @@
+{
+  "builder": "commandcode/deepseek/deepseek-v4-flash",
+  "reviewer": "commandcode/deepseek/deepseek-v4-flash",
+  "tester": "commandcode/deepseek/deepseek-v4-flash",
+  "designer": "streamlake/KAT-Coder-Pro-v2.5",
+  "bug-hunter": "commandcode/deepseek/deepseek-v4-pro",
+  "scout": "commandcode/deepseek/deepseek-v4-flash",
+  "default": "opencode-go/deepseek-v4-flash",
+  "journal": "streamlake/KAT-Coder-Pro-v2.5",
+  "journal-cadence": "done",
+  "planner": "opencode-go/deepseek-v4-flash",
+  "runner": "commandcode/deepseek/deepseek-v4-flash"
+}
+

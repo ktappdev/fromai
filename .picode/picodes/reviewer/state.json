@@ -1,0 +1,25 @@
+{
+  "id": "reviewer",
+  "pid": 88235,
+  "cwd": "/Users/kentaylor/developer/fromai",
+  "parent": "coordinator",
+  "role": "reviewer",
+  "sessionFile": "/Users/kentaylor/.pi/agent/sessions/--Users-kentaylor-developer-fromai--/2026-07-31T16-37-28-822Z_019fb909-b476-798b-9476-ab0d2dc53a79.jsonl",
+  "state": "done",
+  "status": "running",
+  "holdReason": null,
+  "obligations": [],
+  "owed": [],
+  "barriers": [],
+  "startedAt": "2026-07-31T16:37:32.745Z",
+  "lastSeen": "2026-07-31T16:40:12.771Z",
+  "updatedAt": "2026-07-31T16:40:12.771Z",
+  "capabilities": [
+    "urgency",
+    "barriers",
+    "deliverAfter",
+    "expiresAt",
+    "journal",
+    "canary"
+  ]
+}

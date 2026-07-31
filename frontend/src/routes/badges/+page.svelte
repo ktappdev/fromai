@@ -30,18 +30,20 @@
 	const earnedIds = $derived<Set<string>>(new Set(userStats?.badges ?? []));
 
 	const badgeProgress = $derived(() => {
-		const badgeCatalog = userStats?.badge_catalog ?? {};
+		const badgeCatalog = userStats?.badge_catalog ?? [];
 
 		return BADGE_CATALOG.map(badge => {
 			const earned = earnedIds.has(badge.id);
 			let progress: { current: number; target: number } | null = null;
 
-			if (!earned && badgeCatalog[badge.id]) {
-				const catalogEntry = badgeCatalog[badge.id];
-				progress = {
-					current: catalogEntry.progress ?? 0,
-					target: catalogEntry.target ?? 1
-				};
+			if (!earned) {
+				const catalogEntry = badgeCatalog.find((b: any) => b?.id === badge.id);
+				if (catalogEntry) {
+					progress = {
+						current: catalogEntry.progress ?? 0,
+						target: catalogEntry.target ?? 1
+					};
+				}
 			}
 
 			return { ...badge, earned, progress };

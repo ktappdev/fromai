@@ -1,6 +1,7 @@
 package main
 
 import (
+	"log"
 	"net/http"
 	"time"
 
@@ -11,10 +12,12 @@ import (
 )
 
 type badge struct {
-	ID          string
-	Name        string
-	Description string
-	Icon        string
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Icon        string `json:"icon"`
+	Progress    int    `json:"progress"`
+	Target      int    `json:"target"`
 }
 
 var badgeCatalog = []badge{
@@ -28,6 +31,51 @@ var badgeCatalog = []badge{
 	{ID: "algorithm_master", Name: "Algorithm Master", Description: "Complete 10 algorithm category tasks", Icon: "🧮"},
 	{ID: "daily_champion", Name: "Daily Champion", Description: "Complete 7 daily challenges", Icon: "👑"},
 	{ID: "century", Name: "Century", Description: "Complete 100 total tasks", Icon: "💯"},
+}
+
+func badgeCatalogWithProgress(app *pocketbase.PocketBase, userId string, stats *core.Record) []badge {
+	perfectStreak := countPerfectFiveStreak(app, userId)
+	speedRunnerTasks := countSpeedRunnerTasks(app, userId)
+	algorithmTasks, _ := countCompletedByCategory(app, userId, "algorithm")
+	dailyCompletions, _ := countDailyCompletions(app, userId)
+
+	result := make([]badge, len(badgeCatalog))
+	for i, b := range badgeCatalog {
+		result[i] = b
+		switch b.ID {
+		case "first_task":
+			result[i].Progress = stats.GetInt("total_tasks_completed")
+			result[i].Target = 1
+		case "streak_3":
+			result[i].Progress = stats.GetInt("current_streak")
+			result[i].Target = 3
+		case "streak_7":
+			result[i].Progress = stats.GetInt("current_streak")
+			result[i].Target = 7
+		case "streak_30":
+			result[i].Progress = stats.GetInt("current_streak")
+			result[i].Target = 30
+		case "perfect_five":
+			result[i].Progress = perfectStreak
+			result[i].Target = 5
+		case "speed_runner":
+			result[i].Progress = speedRunnerTasks
+			result[i].Target = 5
+		case "polyglot":
+			result[i].Progress = len(getJSONStringSlice(stats, "languages_used"))
+			result[i].Target = 5
+		case "algorithm_master":
+			result[i].Progress = algorithmTasks
+			result[i].Target = 10
+		case "daily_champion":
+			result[i].Progress = dailyCompletions
+			result[i].Target = 7
+		case "century":
+			result[i].Progress = stats.GetInt("total_tasks_completed")
+			result[i].Target = 100
+		}
+	}
+	return result
 }
 
 func ensureCompletedAtField(app *pocketbase.PocketBase) error {
@@ -45,6 +93,38 @@ func ensureCompletedAtField(app *pocketbase.PocketBase) error {
 		Required: false,
 		Hidden:   false,
 	})
+	return app.SaveNoValidate(collection)
+}
+
+func ensureGradeFeedbackFields(app *pocketbase.PocketBase) error {
+	collection, err := app.FindCollectionByNameOrId("tasks")
+	if err != nil {
+		return err
+	}
+
+	hasGrade := false
+	hasFeedback := false
+	for _, field := range collection.Fields {
+		switch field.GetName() {
+		case "grade":
+			hasGrade = true
+		case "feedback":
+			hasFeedback = true
+		}
+	}
+
+	changed := false
+	if !hasGrade {
+		collection.Fields.Add(&core.TextField{Name: "grade", Required: false, Presentable: false})
+		changed = true
+	}
+	if !hasFeedback {
+		collection.Fields.Add(&core.TextField{Name: "feedback", Required: false, Presentable: false})
+		changed = true
+	}
+	if !changed {
+		return nil
+	}
 	return app.SaveNoValidate(collection)
 }
 
@@ -353,6 +433,39 @@ func getJSONStringSlice(record *core.Record, field string) []string {
 	}
 }
 
+func badgeName(badgeID string) string {
+	for _, b := range badgeCatalog {
+		if b.ID == badgeID {
+			return b.Name
+		}
+	}
+	return badgeID
+}
+
+// runGamificationPipeline mirrors the stats updates done by submitTaskHandler
+// (getOrCreateUserStats → incrementTotalTasks → addLanguage → updateStreak → save).
+func runGamificationPipeline(app *pocketbase.PocketBase, userId, language string) *core.Record {
+	stats, err := getOrCreateUserStats(app, userId)
+	if err != nil {
+		log.Printf("Warning: failed to get/create user stats: %v", err)
+		return nil
+	}
+	if err := incrementTotalTasks(stats); err != nil {
+		log.Printf("Warning: failed to increment total tasks: %v", err)
+	}
+	if err := addLanguage(stats, language); err != nil {
+		log.Printf("Warning: failed to add language: %v", err)
+	}
+	if err := updateStreak(stats); err != nil {
+		log.Printf("Warning: failed to update streak: %v", err)
+	}
+	if err := app.Save(stats); err != nil {
+		log.Printf("Warning: failed to save user stats: %v", err)
+		return nil
+	}
+	return stats
+}
+
 func evaluateBadges(app *pocketbase.PocketBase, userId string) ([]string, error) {
 	stats, err := getOrCreateUserStats(app, userId)
 	if err != nil {
@@ -418,66 +531,75 @@ func evaluateBadges(app *pocketbase.PocketBase, userId string) ([]string, error)
 }
 
 func checkPerfectFive(app *pocketbase.PocketBase, userId string) bool {
-	records, err := app.FindRecordsByFilter(
-		"tasks",
-		"user = {:userId} && status = {:status}",
-		"-created_at",
-		5,
-		0,
-		map[string]any{"userId": userId, "status": "completed"},
-	)
-	if err != nil || len(records) < 5 {
-		return false
-	}
-
-	for _, record := range records {
-		if record.GetString("grade") != "A" {
-			return false
-		}
-	}
-	return true
+	return countPerfectFiveStreak(app, userId) >= 5
 }
 
-func checkSpeedRunner(app *pocketbase.PocketBase, userId string) bool {
+// taskElapsedSeconds returns the seconds between a task's created_at and
+// completed_at (both stored as UnixMilli), or 0 if either is missing/invalid.
+func taskElapsedSeconds(record *core.Record) int64 {
+	createdAt := record.GetInt("created_at")
+	completedAt := record.GetInt("completed_at")
+	if createdAt <= 0 || completedAt <= 0 || completedAt < createdAt {
+		return 0
+	}
+	return int64((completedAt - createdAt) / 1000)
+}
+
+func countSpeedRunnerTasks(app *pocketbase.PocketBase, userId string) int {
 	records, err := app.FindRecordsByFilter(
 		"tasks",
 		"user = {:userId} && status = {:status}",
 		"-created_at",
-		100,
+		1000,
 		0,
 		map[string]any{"userId": userId, "status": "completed"},
 	)
 	if err != nil {
-		return false
+		return 0
 	}
 
 	count := 0
 	for _, record := range records {
-		completedAtVal := record.Get("completed_at")
-		createdAtVal := record.Get("created_at")
-		completedAt := int64(0)
-		createdAt := int64(0)
-		if v, ok := completedAtVal.(int64); ok {
-			completedAt = v
-		} else if v, ok := completedAtVal.(float64); ok {
-			completedAt = int64(v)
-		}
-		if v, ok := createdAtVal.(int64); ok {
-			createdAt = v
-		} else if v, ok := createdAtVal.(float64); ok {
-			createdAt = int64(v)
-		}
-		if completedAt > 0 && createdAt > 0 {
-			timeSeconds := (completedAt - createdAt) / 1000
-			if timeSeconds > 0 && timeSeconds <= 600 { // 10 minutes = 600 seconds
-				count++
-			}
-		}
-		if count >= 5 {
-			return true
+		elapsed := taskElapsedSeconds(record)
+		if elapsed > 0 && elapsed <= 600 { // 10 minutes = 600 seconds
+			count++
 		}
 	}
-	return false
+	return count
+}
+
+func checkSpeedRunner(app *pocketbase.PocketBase, userId string) bool {
+	return countSpeedRunnerTasks(app, userId) >= 5
+}
+
+// countPerfectFiveStreak counts consecutive A grades starting from the most
+// recent completed task, skipping ungraded tasks (they don't break the streak).
+func countPerfectFiveStreak(app *pocketbase.PocketBase, userId string) int {
+	records, err := app.FindRecordsByFilter(
+		"tasks",
+		"user = {:userId} && status = {:status}",
+		"-created_at",
+		1000,
+		0,
+		map[string]any{"userId": userId, "status": "completed"},
+	)
+	if err != nil {
+		return 0
+	}
+
+	count := 0
+	for _, record := range records {
+		grade := record.GetString("grade")
+		if grade == "" {
+			continue
+		}
+		if grade == "A" {
+			count++
+		} else {
+			break
+		}
+	}
+	return count
 }
 
 func countCompletedByCategory(app *pocketbase.PocketBase, userId, category string) (int, error) {
@@ -485,7 +607,7 @@ func countCompletedByCategory(app *pocketbase.PocketBase, userId, category strin
 		"challenge_completions",
 		"user = {:userId}",
 		"",
-		100,
+		1000,
 		0,
 		map[string]any{"userId": userId},
 	)
@@ -493,17 +615,32 @@ func countCompletedByCategory(app *pocketbase.PocketBase, userId, category strin
 		return 0, err
 	}
 
-	count := 0
+	// Collect unique challenge IDs, then batch-fetch all challenges in one query
+	seen := map[string]bool{}
+	var challengeIds []string
 	for _, completion := range completions {
 		challengeId := completion.GetString("challenge")
-		if challengeId == "" {
+		if challengeId == "" || seen[challengeId] {
 			continue
 		}
-		challenge, err := app.FindRecordById("daily_challenges", challengeId)
+		seen[challengeId] = true
+		challengeIds = append(challengeIds, challengeId)
+	}
+
+	categories := map[string]string{}
+	if len(challengeIds) > 0 {
+		challenges, err := app.FindRecordsByIds("daily_challenges", challengeIds)
 		if err != nil {
-			continue
+			return 0, err
 		}
-		if challenge.GetString("category") == category {
+		for _, challenge := range challenges {
+			categories[challenge.Id] = challenge.GetString("category")
+		}
+	}
+
+	count := 0
+	for _, completion := range completions {
+		if categories[completion.GetString("challenge")] == category {
 			count++
 		}
 	}
@@ -515,7 +652,7 @@ func countDailyCompletions(app *pocketbase.PocketBase, userId string) (int, erro
 		"challenge_completions",
 		"user = {:userId}",
 		"",
-		100,
+		1000,
 		0,
 		map[string]any{"userId": userId},
 	)
@@ -543,15 +680,15 @@ func meStatsHandler(app *pocketbase.PocketBase) func(*core.RequestEvent) error {
 		newBadges, _ := evaluateBadges(app, user.Id)
 
 		result := map[string]any{
-			"id":                     stats.Id,
-			"current_streak":         stats.GetInt("current_streak"),
-			"best_streak":            stats.GetInt("best_streak"),
-			"last_activity_date":     stats.GetString("last_activity_date"),
-			"total_tasks_completed":  stats.GetInt("total_tasks_completed"),
-			"badges":                 getJSONStringSlice(stats, "badges"),
-			"languages_used":         getJSONStringSlice(stats, "languages_used"),
-			"newly_earned_badges":    newBadges,
-			"badge_catalog":          badgeCatalog,
+			"id":                    stats.Id,
+			"current_streak":        stats.GetInt("current_streak"),
+			"best_streak":           stats.GetInt("best_streak"),
+			"last_activity_date":    stats.GetString("last_activity_date"),
+			"total_tasks_completed": stats.GetInt("total_tasks_completed"),
+			"badges":                getJSONStringSlice(stats, "badges"),
+			"languages_used":        getJSONStringSlice(stats, "languages_used"),
+			"newly_earned_badges":   newBadges,
+			"badge_catalog":         badgeCatalogWithProgress(app, user.Id, stats),
 		}
 
 		return e.JSON(http.StatusOK, result)

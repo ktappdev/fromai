@@ -265,6 +265,11 @@ func main() {
 			log.Printf("Warning: failed to ensure tasks collection: %v", err)
 		}
 
+		// Ensure grade/feedback fields exist on tasks collection
+		if err := ensureGradeFeedbackFields(app); err != nil {
+			log.Printf("Warning: failed to ensure grade/feedback fields: %v", err)
+		}
+
 		// Ensure tasks collection rules allow owner-scoped realtime subscriptions
 		if err := ensureTaskRules(app); err != nil {
 			log.Printf("Warning: failed to ensure tasks rules: %v", err)
@@ -602,7 +607,7 @@ func submitTaskHandler(app *pocketbase.PocketBase) func(*core.RequestEvent) erro
 					response["newly_earned_badges"] = newlyEarned
 					// Notify user of newly earned badges
 					for _, badgeID := range newlyEarned {
-						go notifyUser(app, user.Id, fmt.Sprintf("🏆 Badge earned: %s!", badgeID))
+						go notifyUser(app, user.Id, fmt.Sprintf("🏆 Badge earned: %s!", badgeName(badgeID)))
 					}
 				}
 				// Add streak info to response (post-modification values)
@@ -687,6 +692,10 @@ func gradeTaskHandler(app *pocketbase.PocketBase) func(*core.RequestEvent) error
 			}
 			// Mark challenge as completed
 			completion.Set("completed_at", time.Now().UTC().Format("2006-01-02"))
+			// Record elapsed time from task creation to grading (created_at/completed_at are UnixMilli)
+			if elapsed := taskElapsedSeconds(record); elapsed > 0 {
+				completion.Set("time_seconds", elapsed)
+			}
 			if err := app.Save(completion); err != nil {
 				log.Printf("Warning: failed to update challenge completion: %v", err)
 			}
@@ -700,7 +709,7 @@ func gradeTaskHandler(app *pocketbase.PocketBase) func(*core.RequestEvent) error
 			response["newly_earned_badges"] = newlyEarned
 			// Notify user of newly earned badges
 			for _, badgeID := range newlyEarned {
-				go notifyUser(app, user.Id, fmt.Sprintf("🏆 Badge earned: %s!", badgeID))
+				go notifyUser(app, user.Id, fmt.Sprintf("🏆 Badge earned: %s!", badgeName(badgeID)))
 			}
 		}
 
@@ -915,6 +924,10 @@ func externalGradeTaskHandler(app *pocketbase.PocketBase) func(*core.RequestEven
 		// Get the task's user ID
 		userId := record.GetString("user")
 		if userId != "" {
+			// Run the same gamification pipeline as submitTaskHandler so users
+			// with only external tasks earn badges too
+			runGamificationPipeline(app, userId, record.GetString("language"))
+
 			// Notify user via Telegram
 			go func() {
 				title := record.GetString("title")
@@ -944,6 +957,10 @@ func externalGradeTaskHandler(app *pocketbase.PocketBase) func(*core.RequestEven
 				}
 				// Mark challenge as completed
 				completion.Set("completed_at", time.Now().UTC().Format("2006-01-02"))
+				// Record elapsed time from task creation to grading (created_at/completed_at are UnixMilli)
+				if elapsed := taskElapsedSeconds(record); elapsed > 0 {
+					completion.Set("time_seconds", elapsed)
+				}
 				if err := app.Save(completion); err != nil {
 					log.Printf("Warning: failed to update challenge completion: %v", err)
 				}
@@ -957,7 +974,7 @@ func externalGradeTaskHandler(app *pocketbase.PocketBase) func(*core.RequestEven
 				response["newly_earned_badges"] = newlyEarned
 				// Notify user of newly earned badges
 				for _, badgeID := range newlyEarned {
-					go notifyUser(app, userId, fmt.Sprintf("🏆 Badge earned: %s!", badgeID))
+					go notifyUser(app, userId, fmt.Sprintf("🏆 Badge earned: %s!", badgeName(badgeID)))
 				}
 			}
 		}
