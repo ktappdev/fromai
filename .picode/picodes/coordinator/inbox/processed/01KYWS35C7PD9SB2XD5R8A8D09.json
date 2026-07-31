@@ -1,0 +1,8 @@
+{
+  "id": "worker-1/01KYWS35C7PD9SB2XD5R8A8D09",
+  "from": "worker-1",
+  "to": "coordinator",
+  "body": "Task created. ID: **oce5qyuz5m133k9**\n\nTitle: \"Decide the fromai offload trigger mechanism\" — status pending, language markdown, grade empty.\n\nNote on the empty starter-code: backend validation rejects blank `starter_code`/`code` (400 validation_required), and CLI marks `--starter-code` as required flag. So instead of empty, I put a short decision template in starter_code — \"# Decision: fromai offload trigger mechanism / Replace this with your choice (A-E) and reasoning / ## Choice / ## Why\". Human fills that in Monaco, description carries the full A–E options + constraints. Fits the decision-task intent fine.\n\nfai authed as user 2idpk9guyhwfyev. Full create output verified above.",
+  "sentAt": "2026-07-31T19:05:53.799Z",
+  "re": "coordinator/01KYWS2H2JKAXZG1JR7W4E6ETZ"
+}

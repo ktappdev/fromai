@@ -1,30 +1,29 @@
 ---
 name: fromai
-description: While implementing code, when you encounter a self-contained function, bug fix, or refactor (15-60 min, scoped to one file), offload it as a real-code task for the human to write. Use when you spot isolated work inside a larger change — a single function, a validation block, a parsing routine. Do NOT use for vague epics, secrets, or pure questions.
+description: How to use the fai CLI to offload coding tasks to humans — task creation, context requirements, grading rubrics, async workflow, and sub-agent deployment.
 ---
 
 # fromai/fai — AI Agent Skill
 
 **fromai** is a coding task manager where AI agents assign coding/practice tasks to humans. The `fai` CLI is the agent's interface to create tasks, track progress, and grade submissions.
 
-## Purpose
+## What This Is
 
-Use `fai` to keep the human in the loop with real-world code tasks, scoped to meaningful parts of the project:
-- Functions or small blocks that need implementation
-- Bug fixes where the human should practice the pattern
-- Refactors or improvements to review and learn from
-- Any real code work that benefits from human practice or oversight
+**fromai** is an agent→human task offload system: the agent assigns real coding tasks from the project to the human, who solves them; the agent grades on request. Task size spans the full spectrum — from "name this variable" (seconds) to "implement this module" (longer). The kinds of work it handles: naming a variable, function, or file; choosing an approach or pattern; making a design decision (library choice, API shape, data structure); writing a validation block or parsing routine; a bug fix; a refactor; implementing a function or module.
 
-The agent works on the actual project and sends small, scoped tasks for the human to write or review. These are real functions, fixes, and patterns from the codebase — not abstract puzzles. Tasks can be simple; the goal is practice and engagement with real code, not just "hard problems."
+Size and difficulty don't disqualify a task — the value of offloading is human involvement: practice, oversight, awareness, buy-in. These are real decisions and real code from the project, not abstract puzzles.
 
-Example: AI is editing a QR code generator, encounters a loop function for bitmap colors, and sends just that function as a task for the human to write. Small, scoped, real-world code.
+The human isn't always writing from scratch — sometimes they're making a decision, choosing a name, picking an approach, or reviewing a choice. The task is the vehicle for involvement, not always a coding challenge. Context explains WHY the work matters and WHAT it's for, so even tiny tasks land (e.g. "name this variable — it holds X, used by Y, needs to convey Z").
 
-**Do not use** for:
+Example of the work it carries: an agent editing a QR code generator encounters a loop function for bitmap colors — it sends that function for the human to write. Later it needs a name for a helper — it sends a naming task with the surrounding usage. Small or large, always real code.
+
+**Deciding WHEN to offload is not this skill's job** — the trigger lives in the base prompt rules and explicit user direction. This document covers only HOW: creating tasks, scoping them, and grading submissions.
+
+**Never offload** (hard safety exclusions):
 - Secrets, credentials, or sensitive data
 - Destructive production actions
-- Vague or open-ended tasks ("improve performance")
-- Huge multi-day projects
-- Pure explanation questions (no code required)
+
+Large or open-ended work (multi-file features, "improve performance") is not forbidden, but it needs extra context and scoping before it becomes a task — break it into concrete, bounded decisions the human can act on.
 
 **Do not construct frontend URLs. Use `fai` commands as source of truth.**
 
@@ -51,15 +50,23 @@ fai task create --title "Sort Array" --starter-code "// TODO" --language typescr
 fai task poll <id> --interval 10s --timeout 5m
 ```
 
+## Deployment in Agent Harnesses
+
+When the coding harness supports sub-agents (parallel workers, spawned agents), prefer delegating task CREATION to a sub-agent rather than interrupting the main agent's current work.
+
+- **Main agent's job**: spot the opportunity, hand it off with enough pointer info (what, where, why), keep going. Task creation should not break its flow.
+- **Sub-agent's job**: read the relevant files, craft the rich context + starter code (see below), run `fai task create`, report the task ID back.
+- **Rationale**: crafting a high-quality task (gathering context, reading files, writing a rich description, pulling starter code) is itself real work. Done inline, it consumes the main agent's context budget and interrupts its primary work.
+
+When sub-agents are NOT available (single-agent harness), inline is fine: `fai task create` is one fast HTTP call. The real cost is context-gathering, which the main agent does inline. Acceptable for small tasks; for tasks needing heavy context-gathering, the main agent accepts the brief interruption.
+
+Grading remains user-triggered and can also be delegated to a sub-agent when the user asks to grade — it gathers submissions, diffs, applies the rubric, and submits grades while the main agent continues its own work. When delegating, the main agent must pass the applicable rubric (code vs pseudo-code) and the task's context so the sub-agent grades against intent, not just the diff.
+
 ## Creating High-Quality Tasks
 
-**Context is mandatory.** Every task must include rich context in `--description` so the human understands:
-- Where the work should happen
-- Why it matters
-- What specifically needs to change
-- How to verify success
+**Context carries the task.** Every task includes context in `--description` so the human understands where the work happens, why it matters, what needs to change, and how to verify success. Context scales with task size: a "name this variable" task needs light context (what it holds, where it's used, what it must convey); an "implement this module" task needs the full checklist below. Use the fields as a checklist, not a rigid gate. Even the smallest task needs at least one line of context explaining what the thing is and why it matters — the checklist scales down, but never to zero.
 
-**Required context fields:**
+**Context checklist (scale to task size):**
 - **File path** — which file contains the issue / where work should happen
 - **File purpose** — what the file does, why it matters in the project
 - **Problem statement** — what's broken, missing, or needs change
@@ -86,14 +93,14 @@ Available tools:
 ```
 
 Good tasks are also:
-- **Specific**: Clear, testable objective
-- **Scoped**: Completable in 15-60 minutes
+- **Specific**: Clear objective — a decision to make or a concrete change to land
+- **Scoped**: Bounded; sized to the human's engagement level (see Task Scope below)
 - **Self-contained**: No external dependencies beyond standard libraries
-- **Well-started**: Provide useful starter code or clear description
+- **Well-started**: Useful starter code when there is code to write, or a clear description when there isn't
 
-## Task Difficulty
+## Task Scope (matched to the human)
 
-**The agent determines difficulty — not the user.** No CLI flag needed. Adjust task complexity through description detail, starter code scope, and problem constraints.
+**The agent matches task scope to the human's engagement level and history — not to a challenge ladder.** No CLI flag needed. Adjust scope through description detail, starter code scope, and problem constraints. A naming task is "small" scope; an architectural decision is "large" scope. The ramp still makes sense: start small, expand as the human shows engagement.
 
 ### Checking User Level
 
@@ -105,26 +112,26 @@ fai task list --json
 
 Count completed tasks and scan recent grades.
 
-### Difficulty Scale
+### Scope Scale
 
-**Start easy. Ramp up only when the user proves ready.**
+**Start small. Expand only when the user proves ready.**
 
-| Completed Tasks | Difficulty |
-|-----------------|------------|
-| 0-2 | easy |
-| 3-9, no recent fails | medium |
-| 10+, strong history | hard |
+| Completed Tasks | Scope |
+|-----------------|-------|
+| 0-2 | small (naming, tiny fix, single decision) |
+| 3-9, no recent fails | medium (small function, bounded refactor) |
+| 10+, strong history | large (module, architectural decision) |
 
-**Drop on failure:** If last 2 tasks graded D or F, drop one level. If already at easy, keep easy but reduce scope (smaller function, clearer signature, more hints in starter code).
+**Drop on failure:** If last 2 tasks graded D or F, drop one level. If already at small, keep small but reduce scope (smaller decision, clearer signature, more hints in starter code).
 
-### Task Design by Level
+### Task Design by Scope
 
-**Easy:**
-- Single function with clear signature
+**Small (easy scope):**
+- Single function with clear signature, OR a single decision/name with clear context
 - Well-defined input/output
 - Under 30 lines expected
 - No external dependencies
-- Starter code provides function shell or clear template
+- Starter code provides function shell or clear template (or description carries the decision)
 
 **Medium:**
 - Multiple functions or a small class
@@ -133,7 +140,7 @@ Count completed tasks and scan recent grades.
 - 30-80 lines expected
 - Starter code gives entry point but leaves design open
 
-**Hard:**
+**Large (hard scope):**
 - Multi-file or architectural scope
 - Multiple edge cases to handle
 - Performance or memory considerations
@@ -141,6 +148,8 @@ Count completed tasks and scan recent grades.
 - Starter code is minimal — describes interface but leaves implementation entirely open
 
 ## Starter Code Scope Rule
+
+**Applies when the task has starter code.** Some tasks (decisions, naming, approach choices) have minimal or no starter code — that's fine; the description carries the weight. For decision-only tasks, pass an empty `--starter-code ""` and use `--language` matching the file's language for context.
 
 **Send the entire relevant block, not a cherry-picked snippet.** The human can only see what you give them. If you send one link and the task says "all links," they'll do one link.
 
@@ -156,10 +165,10 @@ Use `--language` for syntax highlighting (typescript, javascript, python, go, et
 
 ## Accepted Submission Types
 
-Both are valid submissions:
+All are valid submissions:
 
 1. **Executable code**: Full implementation that runs
-2. **Pseudo-code/plain-English**: Algorithmic description without syntax
+2. **Pseudo-code/plain-English**: Algorithmic description without syntax — or, for decision/naming tasks, the chosen name/approach and the reasoning
 
 Pseudo-code is acceptable when the goal is understanding approach, not implementation details. Grade accordingly (see rubrics below).
 
@@ -180,7 +189,7 @@ Grading is user-triggered. When the user says something like "grade my fromai ta
    ```bash
    diff <(fai task get <id> --json | jq -r '.starter_code') <(fai task get <id> --json | jq -r '.code')
    ```
-   This shows exactly what changed. Never rely on equality checks alone — even a single comment is a meaningful change.
+   This shows exactly what changed. Never rely on equality checks alone — even a single comment is a meaningful change. For decision/naming tasks where starter_code is empty, the diff will be empty or trivial — grade the human's submitted reasoning/choice against the context provided in the description, not the code delta.
 4. Grade using the appropriate rubric (below)
 5. Submit grade:
    ```bash
@@ -250,7 +259,7 @@ fai task delete <id> --hard
 fai task create --title "<title>" --starter-code "<code>" --language <lang> [--description "<desc>"]
 fai task list                          # list all tasks
 fai task get <id>                      # get task details
-fai task update <id> --code "<code>"   # update starter code
+fai task update <id> --code "<code>"   # update the task's working code field (human's code, NOT starter_code)
 fai task submit <id>                   # mark as completed (human action; DO NOT use unless explicitly instructed or simulating human)
 fai task grade <id> --grade "<A-F>" --feedback "<text>"
 fai task delete <id>                   # archive

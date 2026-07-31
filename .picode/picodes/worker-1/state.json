@@ -1,0 +1,25 @@
+{
+  "id": "worker-1",
+  "pid": 76692,
+  "cwd": "/Users/kentaylor/developer/fromai",
+  "parent": "coordinator",
+  "role": "worker",
+  "sessionFile": "/Users/kentaylor/.pi/agent/sessions/--Users-kentaylor-developer-fromai--/2026-07-31T19-08-35-737Z_019fb994-0e19-7e51-848e-b8f2165d3bc5.jsonl",
+  "state": "thinking",
+  "status": "running",
+  "holdReason": null,
+  "obligations": [],
+  "owed": [],
+  "barriers": [],
+  "startedAt": "2026-07-31T19:08:39.977Z",
+  "lastSeen": "2026-07-31T19:09:48.657Z",
+  "updatedAt": "2026-07-31T19:09:48.657Z",
+  "capabilities": [
+    "urgency",
+    "barriers",
+    "deliverAfter",
+    "expiresAt",
+    "journal",
+    "canary"
+  ]
+}

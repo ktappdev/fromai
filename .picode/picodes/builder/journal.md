@@ -12,3 +12,17 @@ Done: Full rewrite of AGENTS.md with corrected product description, two agent in
 Doing: Nothing — task complete
 Next: Awaiting coordinator confirmation or next task
 Blockers: none
+
+<!-- 2026-07-31 18:28 -->
+Working on: Modifying skills/fromai/SKILL.md per coordinator request
+Done: Applied 12 surgical edits broadening scope and adding sub-agent deployment guidance
+Doing: Nothing — task complete, awaiting coordinator review
+Next: Address any review feedback or proceed to next assigned task
+Blockers: none
+
+<!-- 2026-07-31 19:15 -->
+Working on: Badges dashboard redesign per designer spec
+Done: Rewrote +page.svelte (302 lines), typecheck passed 0 errors, report sent to coordinator
+Doing: None — task complete
+Next: Await coordinator feedback or next assignment
+Blockers: none

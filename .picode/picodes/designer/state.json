@@ -1,0 +1,25 @@
+{
+  "id": "designer",
+  "pid": 81968,
+  "cwd": "/Users/kentaylor/developer/fromai",
+  "parent": "coordinator",
+  "role": "designer",
+  "sessionFile": "/Users/kentaylor/.pi/agent/sessions/--Users-kentaylor-developer-fromai--/2026-07-31T19-12-05-963Z_019fb997-434b-77fd-b016-041db526a3eb.jsonl",
+  "state": "done",
+  "status": "running",
+  "holdReason": null,
+  "obligations": [],
+  "owed": [],
+  "barriers": [],
+  "startedAt": "2026-07-31T19:12:10.049Z",
+  "lastSeen": "2026-07-31T19:14:30.075Z",
+  "updatedAt": "2026-07-31T19:14:30.075Z",
+  "capabilities": [
+    "urgency",
+    "barriers",
+    "deliverAfter",
+    "expiresAt",
+    "journal",
+    "canary"
+  ]
+}

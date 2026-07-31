@@ -1,0 +1,8 @@
+{
+  "id": "builder/01KYWQ17ENGRH4NNW3ASXG5QSJ",
+  "from": "builder",
+  "to": "coordinator",
+  "body": "Done. 4 polish edits applied, surgical, docs-only.\n\n1. SUB-AGENT RUBRIC PASS-DOWN — line 69, \"Deployment in Agent Harnesses\": appended to grading-delegation sentence: \"When delegating, the main agent must pass the applicable rubric (code vs pseudo-code) and the task's context so the sub-agent grades against intent, not just the diff.\"\n2. MINIMUM CONTEXT — line 73, \"Creating High-Quality Tasks\" intro: appended: \"Even the smallest task needs at least one line of context explaining what the thing is and why it matters — the checklist scales down, but never to zero.\"\n3. DECISION-TASK GRADING — line 198, \"User-Triggered Grading Workflow\" step 3 (diff-first): appended after \"Never rely on equality checks alone\": \"For decision/naming tasks where starter_code is empty, the diff will be empty or trivial — grade the human's submitted reasoning/choice against the context provided in the description, not the code delta.\"\n4. STALE COMMENT FIX — line 268, Command Reference: `fai task update <id> --code \"<code>\"` comment changed from \"# update starter code\" to \"# update the task's working code field (human's code, NOT starter_code)\".\n\nAll 4 verified in-place via grep. No structure changes, markdown intact.",
+  "sentAt": "2026-07-31T18:29:53.238Z",
+  "re": "coordinator/01KYWQ0SX7YDWQZCB4701E20CH"
+}
