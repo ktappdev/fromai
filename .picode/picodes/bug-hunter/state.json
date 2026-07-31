@@ -1,0 +1,25 @@
+{
+  "id": "bug-hunter",
+  "pid": 32252,
+  "cwd": "/Users/kentaylor/developer/fromai",
+  "parent": "coordinator",
+  "role": "bug-hunter",
+  "sessionFile": "/Users/kentaylor/.pi/agent/sessions/--Users-kentaylor-developer-fromai--/2026-07-31T23-18-28-001Z_019fba78-d1a1-788d-ac3e-fbd059b5e39e.jsonl",
+  "state": "thinking",
+  "status": "running",
+  "holdReason": null,
+  "obligations": [],
+  "owed": [],
+  "barriers": [],
+  "startedAt": "2026-07-31T23:18:32.414Z",
+  "lastSeen": "2026-07-31T23:20:29.310Z",
+  "updatedAt": "2026-07-31T23:20:29.310Z",
+  "capabilities": [
+    "urgency",
+    "barriers",
+    "deliverAfter",
+    "expiresAt",
+    "journal",
+    "canary"
+  ]
+}

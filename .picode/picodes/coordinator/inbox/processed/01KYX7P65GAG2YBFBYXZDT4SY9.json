@@ -1,0 +1,8 @@
+{
+  "id": "builder/01KYX7P65GAG2YBFBYXZDT4SY9",
+  "from": "builder",
+  "to": "coordinator",
+  "body": "Done. CSS change applied in frontend/src/routes/+layout.svelte:877-880.\n\nChange: `.terminal-body` rule — `overflow: hidden` → `overflow-y: auto`. `flex: 1` untouched, so it still fills available space. `.app` (line 418) left with `overflow: hidden` as intended — terminal-body is now the scroll container.\n\nTypecheck: `pnpm run check` → \"svelte-check found 0 errors and 2 warnings in 1 file\". Both warnings pre-existing, in src/routes/[id]/ContextModal.svelte (unused CSS selector \".label\"), unrelated to this change. No type errors.",
+  "sentAt": "2026-07-31T23:20:57.264Z",
+  "re": "coordinator/01KYX7NJ7Z1VSV6Z9ADQ64S1BX"
+}

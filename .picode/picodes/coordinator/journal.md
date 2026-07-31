@@ -208,3 +208,31 @@ Done: Badges dashboard redesigned (reviewer approved); sent and graded a real fr
 Doing: Waiting for user direction on commit strategy
 Next: Commit the full pile of uncommitted work (gamification fixes, AGENTS.md, skill changes, badges redesign, level system)
 Blockers: none
+
+<!-- 2026-07-31 23:17 -->
+Working on: fromai project — gamification fixes, AGENTS.md rewrite, skill overhaul, badges redesign, level system
+Done: Badges dashboard redesigned (reviewer approved, 302 lines, typecheck pass); sent and graded a real fromai task (ID oce5qyuz5m133k9, graded C); level system full stack implemented (backend + frontend, go build pass, pnpm check pass, reviewer approved, XP race + badge-XP bugs fixed)
+Doing: Waiting on user commit preference — one commit or split (gamification / docs / badges / level system)
+Next: Commit the pile of uncommitted work
+Blockers: none
+
+<!-- 2026-07-31 23:18 -->
+Working on: Fixing scroll issue on /settings page
+Done: Level system full-stack (backend + frontend, reviewed, XP bugs fixed); badges dashboard redesign; fromai skill overhaul; AGENTS.md rewrite; gamification bug fixes; real fromai task sent + graded
+Doing: Bug-hunter finding root cause of settings page scroll issue
+Next: Builder fixes scroll, then commit all uncommitted work
+Blockers: none
+
+<!-- 2026-07-31 23:20 -->
+Working on: Level system + settings page scroll fix for fromai
+Done: Level system full-stack implemented (backend XP/level/skill_level + frontend onboarding/settings/display/toast), reviewed and bug-fixed; badges dashboard redesigned; scroll bug root cause found (.terminal-body overflow: hidden)
+Doing: Builder applying one-line CSS fix (overflow: hidden → overflow-y: auto in +layout.svelte)
+Next: Commit all uncommitted work (gamification fixes, AGENTS.md, skill changes, badges redesign, level system, scroll fix)
+Blockers: none
+
+<!-- 2026-07-31 23:21 -->
+Working on: fromai project — level system, badges redesign, scroll fix, and accumulated changes
+Done: Badges dashboard redesigned (reviewer approved, 302 lines); level system full-stack implemented (backend + frontend, reviewer approved, XP bugs fixed); settings scroll fixed (one-line CSS, typecheck pass)
+Doing: Waiting on user to test scroll fix and decide commit strategy
+Next: Commit the full pile of uncommitted work (gamification fixes, AGENTS.md, skill changes, badges redesign, level system, scroll fix)
+Blockers: none

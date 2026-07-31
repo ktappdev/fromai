@@ -1,0 +1,8 @@
+{
+  "id": "coordinator/01KYX7NJ7Z1VSV6Z9ADQ64S1BX",
+  "from": "coordinator",
+  "to": "builder",
+  "body": "Objective: Fix settings page scroll — one CSS change in layout.\n\nContext: Bug-hunter found root cause. `.terminal-body` in frontend/src/routes/+layout.svelte (line ~877) has `overflow: hidden` which clips all page content taller than viewport. Settings page grew to 750 lines with the new skill level section → can't scroll.\n\nFix: In frontend/src/routes/+layout.svelte, find the `.terminal-body` CSS rule (around line 877). Change:\n```css\noverflow: hidden;\n```\nto:\n```css\noverflow-y: auto;\n```\n\nThis makes the main content area scroll vertically. `flex: 1` stays — keeps it filling available space.\n\nAlso check: if `.app` (line ~415) has `overflow: hidden`, that's fine — it prevents body-level scroll. The `terminal-body` getting `overflow-y: auto` is the scroll container. Don't change `.app` or `main` overflow — only `.terminal-body`.\n\nAfter fixing, run: `cd /Users/kentaylor/developer/fromai/frontend && pnpm run check` — verify no type errors.\n\nDeliverables: Confirm the CSS change, typecheck result.",
+  "sentAt": "2026-07-31T23:20:36.865Z",
+  "expects": true
+}

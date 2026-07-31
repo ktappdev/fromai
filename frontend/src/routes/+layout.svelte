@@ -876,7 +876,7 @@
 
 	.terminal-body {
 		flex: 1;
-		overflow: hidden;
+		overflow-y: auto;
 	}
 
 	/* Sidebar footer */
