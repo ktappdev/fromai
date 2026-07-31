@@ -8,12 +8,33 @@
   "state": "done",
   "status": "running",
   "holdReason": null,
-  "obligations": [],
+  "obligations": [
+    {
+      "id": "coordinator/01KYX5Q46P506B3EMQ9S50EXGH",
+      "to": "builder",
+      "summary": "You're deep in PocketBase source code investigating JSONField internals — that's",
+      "sentAt": "2026-07-31T22:46:30.870Z",
+      "deadline": "2026-07-31T23:01:30.870Z",
+      "nudged": true
+    }
+  ],
   "owed": [],
-  "barriers": [],
+  "barriers": [
+    {
+      "id": "barrier.coordinator.1785537992164.k",
+      "pending": [
+        "coordinator/01KYX5Q46P506B3EMQ9S50EXGH"
+      ],
+      "mode": "all",
+      "createdAt": "2026-07-31T22:46:32.164Z",
+      "deadline": "2026-07-31T23:01:32.164Z",
+      "message": "Builder XP fixes re-dispatch landed. Verify go build pass. Report to user.",
+      "nudged": true
+    }
+  ],
   "startedAt": "2026-07-31T15:44:30.457Z",
-  "lastSeen": "2026-07-31T19:17:12.397Z",
-  "updatedAt": "2026-07-31T19:17:12.397Z",
+  "lastSeen": "2026-07-31T23:03:16.884Z",
+  "updatedAt": "2026-07-31T23:03:16.884Z",
   "capabilities": [
     "urgency",
     "barriers",

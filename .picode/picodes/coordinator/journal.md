@@ -159,3 +159,52 @@ Done: Badges dashboard redesigned per designer spec (stats row, earned/in-progre
 Doing: Waiting for user to decide whether to commit the pile of uncommitted work (gamification fixes, AGENTS.md, SKILL.md, badges redesign)
 Next: Commit all accumulated changes (gamification fixes, AGENTS.md rewrite, skill modifications, badges redesign)
 Blockers: none
+
+<!-- 2026-07-31 19:23 -->
+Working on: fromai project — gamification fixes, AGENTS.md rewrite, skill overhaul, and trigger mechanism design
+Done: Gamification bugs fixed (9/9 approved), AGENTS.md rewritten (reviewer 12/12 verified), skill modified (scope broadened, sub-agent deployment added, trigger language removed), used fai to send + grade a real task (oce5qyuz5m133k9, graded C)
+Doing: Waiting on user decision — commit the pile or keep iterating on trigger/skill
+Next: Commit all changes (gamification fixes, AGENTS.md, skill modifications) or continue trigger design
+Blockers: none
+
+<!-- 2026-07-31 22:18 -->
+Working on: Adding a level system (self-declared skill level + XP-based level) to fromai
+Done: Badges dashboard redesign (reviewer approved, 302 lines, typecheck pass); sent and graded a real fromai task (ID oce5qyuz5m133k9, graded C)
+Doing: Scout mapping current user schema, signup flow, settings page, gamification data, stats endpoint
+Next: Designer specs UI (onboarding level picker + settings editor + level/XP display), then builder implements
+Blockers: none
+
+<!-- 2026-07-31 22:20 -->
+Working on: Adding a level system (self-declared skill level + XP-based level) to fromai
+Done: Badges dashboard redesign (reviewer approved, 302 lines, typecheck pass); sent + graded a real fromai task (oce5qyuz5m133k9, graded C); scout mapped level-system architecture (users schema, signup flow, settings, gamification, stats endpoint)
+Doing: Designer spec'ing UI (onboarding level picker, settings editor, level/XP display, notification, XP formula)
+Next: Builder implements full stack (backend fields + routes, frontend onboarding + settings + display), reviewer audits, then commit the pile
+Blockers: none
+
+<!-- 2026-07-31 22:23 -->
+Working on: Adding a level system (self-declared skill level + XP-based level) to fromai
+Done: Badges dashboard redesigned (reviewer approved, 302 lines, typecheck pass); sent and graded a real fromai task (ID oce5qyuz5m133k9, graded C); designer produced full UI spec for level system (onboarding, settings, stats display, LevelToast, XP formula)
+Doing: Two builders working in parallel — backend (skill_level field, xp/level fields, XP accumulation, level calc, POST /api/me/skill-level route, stats endpoint extension) and frontend (onboarding route, settings section, stats/badges display, LevelToast, pocketbase.ts methods)
+Next: Reviewer audits full stack once both builders land; then commit the pile of uncommitted work (gamification fixes, AGENTS.md, skill changes, badges redesign, level system)
+Blockers: none
+
+<!-- 2026-07-31 22:27 -->
+Working on: Adding a level system (self-declared skill level + XP-based auto level) to fromai
+Done: Badges dashboard redesigned (reviewer approved); sent + graded a real fromai task (trigger mechanism decision, graded C); backend + frontend builders completed level system implementation (go build pass, pnpm check pass)
+Doing: Reviewer auditing full-stack level system (API contract alignment, XP idempotency, edge cases)
+Next: Report level system verdict to user; commit the full pile of uncommitted work (gamification fixes, AGENTS.md, skill changes, badges redesign, level system)
+Blockers: none
+
+<!-- 2026-07-31 22:31 -->
+Working on: Adding a level system (self-declared skill level + XP-based auto level) to fromai
+Done: Badges dashboard redesigned (reviewer approved); sent and graded a real fromai task (ID oce5qyuz5m133k9, graded C); backend + frontend builders completed level system implementation (go build pass, pnpm check pass); reviewer approved with notes; dispatched builder to fix two XP bugs (double-save race + missing badge XP on grade paths)
+Doing: Builder fixing XP bugs (single save, badge XP on grade paths, ToUpper hardening)
+Next: Report level system completion to user; commit the full pile of uncommitted work (gamification fixes, AGENTS.md, skill changes, badges redesign, level system)
+Blockers: none
+
+<!-- 2026-07-31 22:56 -->
+Working on: Adding a level system (self-declared skill level + XP-based auto level) to fromai
+Done: Badges dashboard redesigned (reviewer approved); sent and graded a real fromai task (ID oce5qyuz5m133k9, graded C); backend + frontend builders completed level system implementation (go build pass, pnpm check pass); reviewer approved with notes; dispatched builder to fix two XP bugs (double-save race + missing badge XP on grade paths); builder fixed all 3 issues (single save per handler, badge XP on grade paths, ToUpper hardening)
+Doing: Waiting for user direction on commit strategy
+Next: Commit the full pile of uncommitted work (gamification fixes, AGENTS.md, skill changes, badges redesign, level system)
+Blockers: none

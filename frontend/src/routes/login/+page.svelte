@@ -20,11 +20,12 @@
 		try {
 			if (flow === 'signIn') {
 				await pb.signIn(email.trim(), password);
+				goto('/');
 			} else {
 				await pb.signUp(email.trim(), password);
 				await pb.signIn(email.trim(), password);
+				goto('/onboarding');
 			}
-			goto('/');
 		} catch (e: any) {
 			error = e.message || 'Authentication failed';
 		}

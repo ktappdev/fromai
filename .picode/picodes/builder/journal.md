@@ -26,3 +26,10 @@ Done: Rewrote +page.svelte (302 lines), typecheck passed 0 errors, report sent t
 Doing: None — task complete
 Next: Await coordinator feedback or next assignment
 Blockers: none
+
+<!-- 2026-07-31 22:27 -->
+Working on: Level system backend for fromai (scout-mapped, now implemented)
+Done: Added skill_level to users, xp/level to user_stats, XP accumulation on submit/grade, calculateLevel helper, POST /api/me/skill-level route, extended stats response, external API visibility; build passes (go build OK, go vet clean); gamification.go at 776 lines (under 800 cap); report sent to coordinator
+Doing: Nothing — task complete, awaiting coordinator review
+Next: Await coordinator feedback or next assignment
+Blockers: none

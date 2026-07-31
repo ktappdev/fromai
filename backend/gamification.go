@@ -129,65 +129,114 @@ func ensureGradeFeedbackFields(app *pocketbase.PocketBase) error {
 }
 
 func ensureUserStatsCollection(app *pocketbase.PocketBase) error {
-	if _, err := app.FindCollectionByNameOrId("user_stats"); err == nil {
-		return nil
-	}
-
-	collection := core.NewCollection("user_stats", "user_stats")
-	collection.ListRule = types.Pointer("user = @request.auth.id")
-	collection.ViewRule = types.Pointer("user = @request.auth.id")
-	collection.CreateRule = types.Pointer("user = @request.auth.id")
-	collection.UpdateRule = types.Pointer("user = @request.auth.id")
-
-	collection.Fields.Add(&core.RelationField{
-		Name:       "user",
-		MaxSelect:  1,
-		Presentable: false,
-		Required:    true,
-		CollectionId: "", // Will be set to users collection ID
-	})
-	collection.Fields.Add(&core.NumberField{
-		Name:     "current_streak",
-		Required: false,
-	})
-	collection.Fields.Add(&core.NumberField{
-		Name:     "best_streak",
-		Required: false,
-	})
-	collection.Fields.Add(&core.TextField{
-		Name:     "last_activity_date",
-		Required: false,
-	})
-	collection.Fields.Add(&core.NumberField{
-		Name:     "total_tasks_completed",
-		Required: false,
-	})
-	collection.Fields.Add(&core.JSONField{
-		Name:     "badges",
-		Required: false,
-	})
-	collection.Fields.Add(&core.JSONField{
-		Name:     "languages_used",
-		Required: false,
-	})
-
-	if err := app.SaveNoValidate(collection); err != nil {
-		return err
-	}
-
-	// Set the relation to users collection after creation
-	usersCollection, err := app.FindCollectionByNameOrId("users")
+	collection, err := app.FindCollectionByNameOrId("user_stats")
 	if err != nil {
-		return err
+		collection = core.NewCollection("user_stats", "user_stats")
+		collection.ListRule = types.Pointer("user = @request.auth.id")
+		collection.ViewRule = types.Pointer("user = @request.auth.id")
+		collection.CreateRule = types.Pointer("user = @request.auth.id")
+		collection.UpdateRule = types.Pointer("user = @request.auth.id")
+
+		collection.Fields.Add(&core.RelationField{
+			Name:         "user",
+			MaxSelect:    1,
+			Presentable:  false,
+			Required:     true,
+			CollectionId: "", // Will be set to users collection ID
+		})
+		collection.Fields.Add(&core.NumberField{
+			Name:     "current_streak",
+			Required: false,
+		})
+		collection.Fields.Add(&core.NumberField{
+			Name:     "best_streak",
+			Required: false,
+		})
+		collection.Fields.Add(&core.TextField{
+			Name:     "last_activity_date",
+			Required: false,
+		})
+		collection.Fields.Add(&core.NumberField{
+			Name:     "total_tasks_completed",
+			Required: false,
+		})
+		collection.Fields.Add(&core.JSONField{
+			Name:     "badges",
+			Required: false,
+		})
+		collection.Fields.Add(&core.JSONField{
+			Name:     "languages_used",
+			Required: false,
+		})
+		collection.Fields.Add(&core.NumberField{
+			Name:     "xp",
+			Required: false,
+		})
+		collection.Fields.Add(&core.NumberField{
+			Name:     "level",
+			Required: false,
+		})
+
+		if err := app.SaveNoValidate(collection); err != nil {
+			return err
+		}
+
+		// Set the relation to users collection after creation
+		usersCollection, err := app.FindCollectionByNameOrId("users")
+		if err != nil {
+			return err
+		}
+		collection, _ = app.FindCollectionByNameOrId("user_stats")
+		for _, field := range collection.Fields {
+			if relField, ok := field.(*core.RelationField); ok && relField.GetName() == "user" {
+				relField.CollectionId = usersCollection.Id
+				break
+			}
+		}
+		return app.SaveNoValidate(collection)
 	}
-	collection, _ = app.FindCollectionByNameOrId("user_stats")
-	for _, field := range collection.Fields {
-		if relField, ok := field.(*core.RelationField); ok && relField.GetName() == "user" {
-			relField.CollectionId = usersCollection.Id
-			break
+
+	// Idempotent field-ensure for pre-existing collections (xp/level added later)
+	changed := false
+	for _, name := range []string{"xp", "level"} {
+		exists := false
+		for _, field := range collection.Fields {
+			if field.GetName() == name {
+				exists = true
+				break
+			}
+		}
+		if !exists {
+			collection.Fields.Add(&core.NumberField{Name: name, Required: false})
+			changed = true
 		}
 	}
-	return app.SaveNoValidate(collection)
+	if changed {
+		if err := app.SaveNoValidate(collection); err != nil {
+			return err
+		}
+		// Backfill pre-existing stats records so they start at level 1 (they
+		// have no xp yet, so GetInt("level") would otherwise read as 0)
+		records, err := app.FindRecordsByFilter(
+			"user_stats",
+			"level = 0",
+			"",
+			1000,
+			0,
+			map[string]any{},
+		)
+		if err != nil {
+			log.Printf("Warning: failed to query user_stats for level backfill: %v", err)
+		} else {
+			for _, rec := range records {
+				rec.Set("level", 1)
+				if err := app.Save(rec); err != nil {
+					log.Printf("Warning: failed to backfill level for stats %s: %v", rec.Id, err)
+				}
+			}
+		}
+	}
+	return nil
 }
 
 func ensureDailyChallengesCollection(app *pocketbase.PocketBase) error {
@@ -204,13 +253,13 @@ func ensureDailyChallengesCollection(app *pocketbase.PocketBase) error {
 		Required: true,
 	})
 	collection.Fields.Add(&core.TextField{
-		Name:       "description",
-		Required:   true,
+		Name:        "description",
+		Required:    true,
 		Presentable: false,
 	})
 	collection.Fields.Add(&core.TextField{
-		Name:       "starter_code",
-		Required:   true,
+		Name:        "starter_code",
+		Required:    true,
 		Presentable: false,
 	})
 	collection.Fields.Add(&core.SelectField{
@@ -255,24 +304,24 @@ func ensureChallengeCompletionsCollection(app *pocketbase.PocketBase) error {
 	collection.CreateRule = types.Pointer("user = @request.auth.id")
 
 	collection.Fields.Add(&core.RelationField{
-		Name:       "user",
-		MaxSelect:  1,
-		Presentable: false,
-		Required:    true,
+		Name:         "user",
+		MaxSelect:    1,
+		Presentable:  false,
+		Required:     true,
 		CollectionId: "", // Will be set to users collection ID
 	})
 	collection.Fields.Add(&core.RelationField{
-		Name:       "challenge",
-		MaxSelect:  1,
-		Presentable: false,
-		Required:    true,
+		Name:         "challenge",
+		MaxSelect:    1,
+		Presentable:  false,
+		Required:     true,
 		CollectionId: "", // Will be set to daily_challenges collection ID
 	})
 	collection.Fields.Add(&core.RelationField{
-		Name:       "task",
-		MaxSelect:  1,
-		Presentable: false,
-		Required:    false,
+		Name:         "task",
+		MaxSelect:    1,
+		Presentable:  false,
+		Required:     false,
 		CollectionId: "", // Will be set to tasks collection ID
 	})
 	collection.Fields.Add(&core.DateField{
@@ -284,8 +333,8 @@ func ensureChallengeCompletionsCollection(app *pocketbase.PocketBase) error {
 		Required: false,
 	})
 	collection.Fields.Add(&core.TextField{
-		Name:       "feedback",
-		Required:   false,
+		Name:        "feedback",
+		Required:    false,
 		Presentable: false,
 	})
 	collection.Fields.Add(&core.NumberField{
@@ -347,6 +396,8 @@ func getOrCreateUserStats(app *pocketbase.PocketBase, userId string) (*core.Reco
 	record.Set("total_tasks_completed", 0)
 	record.Set("badges", []string{})
 	record.Set("languages_used", []string{})
+	record.Set("xp", 0)
+	record.Set("level", 1)
 
 	if err := app.Save(record); err != nil {
 		return nil, err
@@ -433,6 +484,31 @@ func getJSONStringSlice(record *core.Record, field string) []string {
 	}
 }
 
+// XP constants for the level system
+const (
+	xpPerTaskCompletion = 100
+	xpPerBadgeEarned    = 50
+	xpPerAGradeBonus    = 25
+	xpPerLevel          = 500
+)
+
+// calculateLevel returns the level for a given total XP: floor(xp/500) + 1.
+func calculateLevel(xp int) int {
+	return xp/xpPerLevel + 1
+}
+
+// xpToNext returns XP remaining until the next level.
+func xpToNext(xp int) int {
+	return xpPerLevel - (xp % xpPerLevel)
+}
+
+// addXP adds xp to the user_stats record and recomputes level from total XP.
+func addXP(stats *core.Record, xp int) {
+	total := stats.GetInt("xp") + xp
+	stats.Set("xp", total)
+	stats.Set("level", calculateLevel(total))
+}
+
 func badgeName(badgeID string) string {
 	for _, b := range badgeCatalog {
 		if b.ID == badgeID {
@@ -466,12 +542,12 @@ func runGamificationPipeline(app *pocketbase.PocketBase, userId, language string
 	return stats
 }
 
-func evaluateBadges(app *pocketbase.PocketBase, userId string) ([]string, error) {
-	stats, err := getOrCreateUserStats(app, userId)
-	if err != nil {
-		return nil, err
-	}
-
+// evaluateBadges checks all badge conditions against the provided stats record
+// and appends any newly earned badges to stats.badges.
+//
+// It does NOT save the record — callers persist via their own single app.Save(stats)
+// after adding XP, so badges and XP land in the same write (no double-save race).
+func evaluateBadges(app *pocketbase.PocketBase, stats *core.Record, userId string) ([]string, error) {
 	currentBadges := getJSONStringSlice(stats, "badges")
 	newBadges := []string{}
 
@@ -522,9 +598,6 @@ func evaluateBadges(app *pocketbase.PocketBase, userId string) ([]string, error)
 	if len(newBadges) > 0 {
 		updatedBadges := append(currentBadges, newBadges...)
 		stats.Set("badges", updatedBadges)
-		if err := app.Save(stats); err != nil {
-			return nil, err
-		}
 	}
 
 	return newBadges, nil
@@ -677,8 +750,15 @@ func meStatsHandler(app *pocketbase.PocketBase) func(*core.RequestEvent) error {
 		}
 
 		// Evaluate badges on each fetch
-		newBadges, _ := evaluateBadges(app, user.Id)
+		newBadges, _ := evaluateBadges(app, stats, user.Id)
+		// Persist newly earned badges (single save)
+		if len(newBadges) > 0 {
+			if err := app.Save(stats); err != nil {
+				log.Printf("Warning: failed to save new badges: %v", err)
+			}
+		}
 
+		xp := stats.GetInt("xp")
 		result := map[string]any{
 			"id":                    stats.Id,
 			"current_streak":        stats.GetInt("current_streak"),
@@ -689,6 +769,10 @@ func meStatsHandler(app *pocketbase.PocketBase) func(*core.RequestEvent) error {
 			"languages_used":        getJSONStringSlice(stats, "languages_used"),
 			"newly_earned_badges":   newBadges,
 			"badge_catalog":         badgeCatalogWithProgress(app, user.Id, stats),
+			"xp":                    xp,
+			"level":                 stats.GetInt("level"),
+			"xp_to_next":            xpToNext(xp),
+			"skill_level":           skillLevelOrDefault(user.GetString("skill_level")),
 		}
 
 		return e.JSON(http.StatusOK, result)

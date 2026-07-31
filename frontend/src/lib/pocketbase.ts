@@ -18,6 +18,23 @@ function getBaseURL(): string {
 	return POCKETBASE_URL;
 }
 
+export type SkillLevel = 'beginner' | 'intermediate' | 'advanced';
+
+export interface MyStats {
+	id: string;
+	current_streak: number;
+	best_streak: number;
+	last_activity_date: string;
+	total_tasks_completed: number;
+	badges: string[];
+	languages_used: string[];
+	newly_earned_badges: string[];
+	badge_catalog: any[];
+	xp: number;
+	level: number;
+	skill_level: SkillLevel;
+}
+
 export class PocketBaseClient {
 	private pb: PocketBase;
 
@@ -178,8 +195,15 @@ export class PocketBaseClient {
 		}
 	}
 
-	async getMyStats() {
-		return this.request('/api/me/stats');
+	async getMyStats(): Promise<MyStats> {
+		return this.request<MyStats>('/api/me/stats');
+	}
+
+	async setSkillLevel(level: string) {
+		return this.request('/api/me/skill-level', {
+			method: 'POST',
+			body: JSON.stringify({ level }),
+		});
 	}
 
 	async getTelegramStatus() {

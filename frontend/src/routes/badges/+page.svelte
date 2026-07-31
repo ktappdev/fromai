@@ -109,6 +109,11 @@
 				<span class="stat-label">badges</span>
 				<span class="stat-value">{earnedCount}</span>
 			</div>
+			<div class="stat-card">
+				<span class="stat-icon">⬆</span>
+				<span class="stat-label">level</span>
+				<span class="stat-value">{userStats?.level ?? 1}</span>
+			</div>
 		</div>
 
 		{#if allEarned}

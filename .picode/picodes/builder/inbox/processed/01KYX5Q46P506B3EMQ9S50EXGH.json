@@ -1,0 +1,9 @@
+{
+  "id": "coordinator/01KYX5Q46P506B3EMQ9S50EXGH",
+  "from": "coordinator",
+  "to": "builder",
+  "body": "You're deep in PocketBase source code investigating JSONField internals — that's not needed for this task. The fixes are simple edits to existing handlers. Stop spelunking PocketBase internals.\n\nReminder: reply via picode_send when done, not plain text.\n\nThe three fixes, kept simple:\n\n1. **Double-save race (submitTaskHandler)**: You already have `stats` in scope. After evaluateBadges returns newlyEarned, award badge XP on the SAME stats record: `addXP(stats, xpPerBadgeEarned * len(newlyEarned))`. Then single `app.Save(stats)` at the end. Remove the separate getOrCreateUserStats re-fetch + separate save for badge XP.\n\n2. **Missing badge XP on grade paths**: In gradeTaskHandler AND externalGradeTaskHandler, after evaluateBadges, if newlyEarned > 0: `addXP(stats, xpPerBadgeEarned * len(newlyEarned))` + `app.Save(stats)`. The stats record is already loaded in both handlers — reuse it.\n\n3. **ToUpper hardening**: Before the A-bonus check, normalize: `grade := strings.ToUpper(record.GetString(\"grade\"))` then check `grade == \"A\"`. Import \"strings\" if needed. Both grade handlers.\n\nDon't overthink. Read the relevant handler sections (submitTaskHandler ~636-729, gradeTaskHandler ~730-826, externalGradeTaskHandler ~1014-1132), make the edits, run `go build -o /dev/null .`, reply via picode_send.",
+  "sentAt": "2026-07-31T22:46:30.870Z",
+  "re": "coordinator/01KYX4V4MTH642Q2Z0V0E3B934",
+  "expects": true
+}

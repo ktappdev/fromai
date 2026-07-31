@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/joho/godotenv"
@@ -79,6 +80,61 @@ func ensureAPIKeyField(app *pocketbase.PocketBase) error {
 	return app.SaveNoValidate(collection)
 }
 
+func ensureSkillLevelField(app *pocketbase.PocketBase) error {
+	collection, err := app.FindCollectionByNameOrId("users")
+	if err != nil {
+		return err
+	}
+	hasSkillLevel := false
+	for _, field := range collection.Fields {
+		if field.GetName() == "skill_level" {
+			hasSkillLevel = true
+			break
+		}
+	}
+	if !hasSkillLevel {
+		collection.Fields.Add(&core.SelectField{
+			Name:     "skill_level",
+			Required: false,
+			Values:   []string{"beginner", "intermediate", "advanced"},
+			// Hidden: false — visible so external agents can read it and users can update it
+		})
+		if err := app.SaveNoValidate(collection); err != nil {
+			return err
+		}
+	}
+
+	// Backfill existing users that predate the field
+	users, err := app.FindRecordsByFilter(
+		"users",
+		"skill_level = ''",
+		"",
+		1000,
+		0,
+		map[string]any{},
+	)
+	if err != nil {
+		return err
+	}
+	// SaveNoValidate on a users record isn't allowed; save individually
+	for _, u := range users {
+		if u.GetString("skill_level") == "" {
+			u.Set("skill_level", "beginner")
+			if err := app.Save(u); err != nil {
+				log.Printf("Warning: failed to backfill skill_level for user %s: %v", u.Id, err)
+			}
+		}
+	}
+	return nil
+}
+
+func skillLevelOrDefault(level string) string {
+	if level != "beginner" && level != "intermediate" && level != "advanced" {
+		return "beginner"
+	}
+	return level
+}
+
 func ensureTasksCollection(app *pocketbase.PocketBase) error {
 	if _, err := app.FindCollectionByNameOrId("tasks"); err == nil {
 		return nil
@@ -95,18 +151,18 @@ func ensureTasksCollection(app *pocketbase.PocketBase) error {
 		Required: true,
 	})
 	collection.Fields.Add(&core.TextField{
-		Name:       "description",
-		Required:   false,
+		Name:        "description",
+		Required:    false,
 		Presentable: false,
 	})
 	collection.Fields.Add(&core.TextField{
-		Name:       "starter_code",
-		Required:   true,
+		Name:        "starter_code",
+		Required:    true,
 		Presentable: false,
 	})
 	collection.Fields.Add(&core.TextField{
-		Name:       "code",
-		Required:   true,
+		Name:        "code",
+		Required:    true,
 		Presentable: false,
 	})
 	collection.Fields.Add(&core.TextField{
@@ -122,10 +178,10 @@ func ensureTasksCollection(app *pocketbase.PocketBase) error {
 		Required: false,
 	})
 	collection.Fields.Add(&core.RelationField{
-		Name:        "user",
-		MaxSelect:   1,
-		Presentable: false,
-		Required:    true,
+		Name:         "user",
+		MaxSelect:    1,
+		Presentable:  false,
+		Required:     true,
 		CollectionId: "", // Will be set to users collection ID
 	})
 	collection.Fields.Add(&core.NumberField{
@@ -243,6 +299,41 @@ func apiKeyHandler(app *pocketbase.PocketBase) func(*core.RequestEvent) error {
 	}
 }
 
+// updateSkillLevelHandler sets the user's skill_level (JWT-only, follows apiKeyHandler pattern).
+func updateSkillLevelHandler(app *pocketbase.PocketBase) func(*core.RequestEvent) error {
+	return func(e *core.RequestEvent) error {
+		setCORSHeaders(e.Response)
+
+		user := getAuthUser(e)
+		if user == nil {
+			return apis.NewApiError(http.StatusUnauthorized, "Not authenticated", nil)
+		}
+
+		var data map[string]any
+		if err := json.NewDecoder(e.Request.Body).Decode(&data); err != nil {
+			return apis.NewBadRequestError("Invalid request body", err)
+		}
+
+		level, ok := data["level"].(string)
+		if !ok || !validSkillLevel(level) {
+			return apis.NewBadRequestError("Invalid skill level. Must be one of: beginner, intermediate, advanced", nil)
+		}
+
+		user.Set("skill_level", level)
+		if err := app.Save(user); err != nil {
+			return apis.NewApiError(http.StatusInternalServerError, "Failed to save skill level", err)
+		}
+
+		return e.JSON(http.StatusOK, map[string]any{
+			"skill_level": level,
+		})
+	}
+}
+
+func validSkillLevel(level string) bool {
+	return level == "beginner" || level == "intermediate" || level == "advanced"
+}
+
 func main() {
 	// Load .env files (local overrides base, like Vite)
 	godotenv.Load(".env.local")
@@ -283,6 +374,11 @@ func main() {
 		// Ensure api_key field exists on users collection
 		if err := ensureAPIKeyField(app); err != nil {
 			log.Printf("Warning: failed to ensure api_key field: %v", err)
+		}
+
+		// Ensure skill_level field exists on users collection (level system)
+		if err := ensureSkillLevelField(app); err != nil {
+			log.Printf("Warning: failed to ensure skill_level field: %v", err)
 		}
 
 		// Ensure gamification collections and fields
@@ -333,6 +429,9 @@ func main() {
 		// API key management (JWT auth only — user must be logged in to retrieve key)
 		se.Router.GET("/api/me/api-key", apiKeyHandler(app)).Bind(apis.RequireAuth())
 		se.Router.POST("/api/me/api-key", apiKeyHandler(app)).Bind(apis.RequireAuth())
+
+		// Skill level management (JWT auth only)
+		se.Router.POST("/api/me/skill-level", updateSkillLevelHandler(app)).Bind(apis.RequireAuth())
 
 		// Gamification routes
 		se.Router.GET("/api/me/stats", meStatsHandler(app)).Bind(optionalAPIKeyAuth(app), apis.RequireAuth())
@@ -595,20 +694,24 @@ func submitTaskHandler(app *pocketbase.PocketBase) func(*core.RequestEvent) erro
 				if err := updateStreak(stats); err != nil {
 					log.Printf("Warning: failed to update streak: %v", err)
 				}
-				// Save stats once after all modifications
-				if err := app.Save(stats); err != nil {
-					log.Printf("Warning: failed to save user stats: %v", err)
-				}
-				// Evaluate badges
-				newlyEarned, err := evaluateBadges(app, user.Id)
+				// Add XP for task completion
+				addXP(stats, xpPerTaskCompletion)
+				// Evaluate badges (mutates stats.badges; no internal save)
+				newlyEarned, err := evaluateBadges(app, stats, user.Id)
 				if err != nil {
 					log.Printf("Warning: failed to evaluate badges: %v", err)
 				} else if len(newlyEarned) > 0 {
 					response["newly_earned_badges"] = newlyEarned
+					// Add XP for each badge earned on the same stats record
+					addXP(stats, xpPerBadgeEarned*len(newlyEarned))
 					// Notify user of newly earned badges
 					for _, badgeID := range newlyEarned {
 						go notifyUser(app, user.Id, fmt.Sprintf("🏆 Badge earned: %s!", badgeName(badgeID)))
 					}
+				}
+				// Save stats once after all modifications
+				if err := app.Save(stats); err != nil {
+					log.Printf("Warning: failed to save user stats: %v", err)
 				}
 				// Add streak info to response (post-modification values)
 				response["current_streak"] = stats.GetInt("current_streak")
@@ -648,6 +751,10 @@ func gradeTaskHandler(app *pocketbase.PocketBase) func(*core.RequestEvent) error
 			return apis.NewBadRequestError("Invalid request body", err)
 		}
 
+		// Idempotency guard: only award grade-bonus XP on the FIRST grading
+		// (grade field was empty before this request set it)
+		wasFirstGrading := record.GetString("grade") == ""
+
 		if grade, ok := data["grade"]; ok {
 			record.Set("grade", grade)
 		}
@@ -658,6 +765,15 @@ func gradeTaskHandler(app *pocketbase.PocketBase) func(*core.RequestEvent) error
 
 		if err := app.Save(record); err != nil {
 			return err
+		}
+
+		// Load user stats once; shared by grade-bonus XP and badge XP (single save at end)
+		stats, err := getOrCreateUserStats(app, user.Id)
+		if err != nil {
+			log.Printf("Warning: failed to get/create user stats for grade XP: %v", err)
+		} else if wasFirstGrading && strings.ToUpper(record.GetString("grade")) == "A" {
+			// Grade-bonus XP: +25 on first A grading only
+			addXP(stats, xpPerAGradeBonus)
 		}
 
 		// Notify user via Telegram
@@ -702,14 +818,25 @@ func gradeTaskHandler(app *pocketbase.PocketBase) func(*core.RequestEvent) error
 		}
 
 		// Re-evaluate badges in case grade-dependent badges are earned
-		newlyEarned, err := evaluateBadges(app, user.Id)
-		if err != nil {
-			log.Printf("Warning: failed to evaluate badges: %v", err)
-		} else if len(newlyEarned) > 0 {
-			response["newly_earned_badges"] = newlyEarned
-			// Notify user of newly earned badges
-			for _, badgeID := range newlyEarned {
-				go notifyUser(app, user.Id, fmt.Sprintf("🏆 Badge earned: %s!", badgeName(badgeID)))
+		if stats != nil {
+			newlyEarned, err := evaluateBadges(app, stats, user.Id)
+			if err != nil {
+				log.Printf("Warning: failed to evaluate badges: %v", err)
+			} else if len(newlyEarned) > 0 {
+				response["newly_earned_badges"] = newlyEarned
+				// Add XP for each badge earned on the same stats record
+				addXP(stats, xpPerBadgeEarned*len(newlyEarned))
+				// Notify user of newly earned badges
+				for _, badgeID := range newlyEarned {
+					go notifyUser(app, user.Id, fmt.Sprintf("🏆 Badge earned: %s!", badgeName(badgeID)))
+				}
+			}
+		}
+
+		// Save stats once after all XP modifications
+		if stats != nil {
+			if err := app.Save(stats); err != nil {
+				log.Printf("Warning: failed to save user stats: %v", err)
 			}
 		}
 
@@ -906,6 +1033,9 @@ func externalGradeTaskHandler(app *pocketbase.PocketBase) func(*core.RequestEven
 			return apis.NewBadRequestError("Invalid request body", err)
 		}
 
+		// Idempotency guard: only award grade-bonus XP on the FIRST grading
+		wasFirstGrading := record.GetString("grade") == ""
+
 		if grade, ok := data["grade"]; ok {
 			record.Set("grade", grade)
 		}
@@ -918,15 +1048,43 @@ func externalGradeTaskHandler(app *pocketbase.PocketBase) func(*core.RequestEven
 			return err
 		}
 
+		// Get the task's user ID
+		userId := record.GetString("user")
+
 		// Build base response with task data
 		response := record.PublicExport()
 
-		// Get the task's user ID
-		userId := record.GetString("user")
 		if userId != "" {
 			// Run the same gamification pipeline as submitTaskHandler so users
-			// with only external tasks earn badges too
-			runGamificationPipeline(app, userId, record.GetString("language"))
+			// with only external tasks earn badges too. Returns the saved stats record.
+			stats := runGamificationPipeline(app, userId, record.GetString("language"))
+
+			// Award grade-bonus XP and badge XP on the same stats record (single save at end)
+			if stats != nil {
+				if wasFirstGrading && strings.ToUpper(record.GetString("grade")) == "A" {
+					// Grade-bonus XP: +25 on first A grading only
+					addXP(stats, xpPerAGradeBonus)
+				}
+
+				// Re-evaluate badges in case grade-dependent badges are earned
+				newlyEarned, err := evaluateBadges(app, stats, userId)
+				if err != nil {
+					log.Printf("Warning: failed to evaluate badges: %v", err)
+				} else if len(newlyEarned) > 0 {
+					response["newly_earned_badges"] = newlyEarned
+					// Add XP for each badge earned on the same stats record
+					addXP(stats, xpPerBadgeEarned*len(newlyEarned))
+					// Notify user of newly earned badges
+					for _, badgeID := range newlyEarned {
+						go notifyUser(app, userId, fmt.Sprintf("🏆 Badge earned: %s!", badgeName(badgeID)))
+					}
+				}
+
+				// Save stats once after all XP modifications
+				if err := app.Save(stats); err != nil {
+					log.Printf("Warning: failed to save user stats: %v", err)
+				}
+			}
 
 			// Notify user via Telegram
 			go func() {
@@ -963,18 +1121,6 @@ func externalGradeTaskHandler(app *pocketbase.PocketBase) func(*core.RequestEven
 				}
 				if err := app.Save(completion); err != nil {
 					log.Printf("Warning: failed to update challenge completion: %v", err)
-				}
-			}
-
-			// Re-evaluate badges in case grade-dependent badges are earned
-			newlyEarned, err := evaluateBadges(app, userId)
-			if err != nil {
-				log.Printf("Warning: failed to evaluate badges: %v", err)
-			} else if len(newlyEarned) > 0 {
-				response["newly_earned_badges"] = newlyEarned
-				// Notify user of newly earned badges
-				for _, badgeID := range newlyEarned {
-					go notifyUser(app, userId, fmt.Sprintf("🏆 Badge earned: %s!", badgeName(badgeID)))
 				}
 			}
 		}

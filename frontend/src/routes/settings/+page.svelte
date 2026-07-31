@@ -14,6 +14,48 @@
 	let telegramSuccess = $state('');
 	let skillCopied = $state(false);
 
+	// Skill level
+	const SKILL_LEVELS = [
+		{ value: 'beginner', icon: '🟢', label: 'Beginner', description: 'New to programming — guided, smaller tasks' },
+		{ value: 'intermediate', icon: '🟡', label: 'Intermediate', description: 'Comfortable with basics — standard difficulty' },
+		{ value: 'advanced', icon: '🔴', label: 'Advanced', description: 'Experienced — complex problems, minimal guidance' },
+	];
+	let skillLevel = $state('');
+	let initialSkillLevel = $state('');
+	let skillSaving = $state(false);
+	let skillSaved = $state(false);
+	let skillError = $state('');
+
+	async function loadSkillLevel() {
+		try {
+			const stats = await pb.getMyStats();
+			if (stats?.skill_level) {
+				skillLevel = stats.skill_level;
+				initialSkillLevel = stats.skill_level;
+			}
+		} catch (e) {
+			console.error('Failed to load skill level', e);
+		}
+	}
+
+	const skillChanged = $derived(skillLevel !== '' && skillLevel !== initialSkillLevel);
+
+	async function saveSkillLevel() {
+		skillSaving = true;
+		skillError = '';
+		skillSaved = false;
+		try {
+			await pb.setSkillLevel(skillLevel);
+			initialSkillLevel = skillLevel;
+			skillSaved = true;
+			setTimeout(() => (skillSaved = false), 2000);
+		} catch (e: any) {
+			skillError = e.message || 'Failed to save skill level';
+		} finally {
+			skillSaving = false;
+		}
+	}
+
 	async function loadKey() {
 		try {
 			const key = await pb.getAPIKey();
@@ -121,6 +163,7 @@
 		console.log('[Settings] loading settings data (API key and Telegram status)');
 		loadKey();
 		loadTelegramStatus();
+		loadSkillLevel();
 
 		// Verify session is valid for logging/debugging purposes
 		try {
@@ -135,6 +178,43 @@
 
 <div class="settings">
 	<h2>Settings</h2>
+
+	<div class="section">
+		<h3>Skill Level</h3>
+		<p class="desc">
+			Tell AI agents your experience level so they can scope tasks appropriately.
+		</p>
+
+		<div class="skill-options">
+			{#each SKILL_LEVELS as level}
+				<label class="skill-option" class:selected={skillLevel === level.value}>
+					<input
+						type="radio"
+						name="skill-level"
+						value={level.value}
+						bind:group={skillLevel}
+						disabled={skillSaving}
+					/>
+					<span class="skill-icon">{level.icon}</span>
+					<span class="skill-text">
+						<span class="skill-label">{level.label}</span>
+						<span class="skill-desc">{level.description}</span>
+					</span>
+				</label>
+			{/each}
+		</div>
+
+		<div class="skill-save-row">
+			<button onclick={saveSkillLevel} disabled={!skillChanged || skillSaving} class="skill-save-btn">
+				{skillSaving ? 'Saving...' : 'Save'}
+			</button>
+			{#if skillError}
+				<span class="skill-error">{skillError}</span>
+			{:else if skillSaved}
+				<span class="skill-saved">✓ Saved</span>
+			{/if}
+		</div>
+	</div>
 
 	<div class="section">
 		<h3>CLI API Key</h3>
@@ -280,7 +360,8 @@
 		.input-row button,
 		.download-btn,
 		.copy-btn,
-		.telegram-connected button {
+		.telegram-connected button,
+		.skill-save-btn {
 			min-height: 44px;
 			font-size: 16px;
 			padding: 12px 16px;
@@ -341,6 +422,106 @@
 
 	.cross-link a:hover {
 		text-decoration: underline;
+	}
+
+	/* Skill level */
+	.skill-options {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		margin-bottom: 14px;
+	}
+
+	.skill-option {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		background: #0d1117;
+		border: 1px solid #30363d;
+		border-left: 3px solid transparent;
+		border-radius: 8px;
+		padding: 12px;
+		cursor: pointer;
+		transition: border-color 0.15s, background 0.15s;
+	}
+
+	.skill-option:hover {
+		border-color: #484f58;
+	}
+
+	.skill-option.selected {
+		border-color: #238636;
+		border-left: 3px solid #238636;
+		background: rgba(35, 134, 54, 0.06);
+	}
+
+	.skill-option input {
+		position: absolute;
+		opacity: 0;
+		width: 0;
+		height: 0;
+	}
+
+	.skill-icon {
+		font-size: 1.1rem;
+		flex-shrink: 0;
+		line-height: 1;
+	}
+
+	.skill-text {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.skill-label {
+		font-size: 0.8rem;
+		color: #e2e8f0;
+		font-weight: 600;
+	}
+
+	.skill-desc {
+		font-size: 0.68rem;
+		color: #8b949e;
+		line-height: 1.4;
+	}
+
+	.skill-save-row {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.skill-save-btn {
+		background: #238636;
+		color: #000;
+		border: none;
+		padding: 5px 12px;
+		font-size: 0.7rem;
+		font-weight: 600;
+		cursor: pointer;
+		font-family: inherit;
+		transition: background 0.15s, opacity 0.15s;
+	}
+
+	.skill-save-btn:hover:not(:disabled) {
+		background: #2ea043;
+	}
+
+	.skill-save-btn:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+
+	.skill-saved {
+		color: #238636;
+		font-size: 0.7rem;
+	}
+
+	.skill-error {
+		color: #f85149;
+		font-size: 0.7rem;
 	}
 
 	.muted {

@@ -31,6 +31,14 @@
 	const bestStreak = $derived(userStats?.best_streak ?? 0);
 	const earnedBadgeCount = $derived((userStats?.badges ?? []).length);
 
+	// Level / XP
+	const xp = $derived(userStats?.xp ?? 0);
+	const level = $derived(userStats?.level ?? 1);
+	const xpForNext = $derived(level * 500);
+	const xpPct = $derived(Math.min(100, ((xp % 500) / 500) * 100));
+	const xpRemaining = $derived(500 - (xp % 500));
+	const levelTitle = $derived(level === 1 ? 'Novice' : level === 2 ? 'Apprentice' : level === 3 ? 'Adept' : level === 4 ? 'Expert' : 'Master');
+
 	const heatmapWeeks = $derived(() => {
 		const dateCounts: Record<string, number> = {};
 		tasks.filter(t => t.status === 'completed' && t.completed_at).forEach(t => {
@@ -146,6 +154,27 @@
 				<span class="label">best streak</span>
 				<span class="value">{bestStreak} day{bestStreak !== 1 ? 's' : ''}</span>
 			</div>
+		</section>
+
+		<!-- Level -->
+		<section class="section">
+			<h2>$ Level</h2>
+			{#if xp === 0 && level === 1}
+				<p class="empty">0 / 500 XP — Complete your first task to start earning XP.</p>
+			{:else}
+				<div class="level-row">
+					<div class="level-badge">{level}</div>
+					<div class="level-meta">
+						<span class="level-title">{levelTitle}</span>
+						<span class="xp-text">{xp} / {xpForNext} XP</span>
+					</div>
+				</div>
+				<div class="xp-bar">
+					<div class="xp-fill" style="width: {xpPct}%"></div>
+				</div>
+				<div class="xp-remaining">{xpRemaining} XP to Level {level + 1}</div>
+				<a class="xp-how" href="/how-it-works" title="Earn 100 XP per task completion, 50 XP per badge, 25 XP bonus for A grades. Level up every 500 XP.">How XP works →</a>
+			{/if}
 		</section>
 
 		<!-- Activity Heatmap -->
@@ -392,6 +421,75 @@
 		font-size: 0.85rem;
 		color: #e2e8f0;
 		font-weight: 600;
+	}
+
+	.level-row {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 10px;
+	}
+
+	.level-badge {
+		width: 48px;
+		height: 48px;
+		border-radius: 50%;
+		background: #238636;
+		color: #fff;
+		font-size: 1.1rem;
+		font-weight: 700;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+	}
+
+	.level-meta {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.level-title {
+		font-size: 0.9rem;
+		color: #e2e8f0;
+		font-weight: 700;
+	}
+
+	.xp-text {
+		font-size: 0.7rem;
+		color: #8b949e;
+	}
+
+	.xp-bar {
+		height: 8px;
+		background: #21262d;
+		border-radius: 4px;
+		overflow: hidden;
+		margin-bottom: 6px;
+	}
+
+	.xp-fill {
+		height: 100%;
+		background: #238636;
+		border-radius: 4px;
+		transition: width 0.4s ease;
+	}
+
+	.xp-remaining {
+		font-size: 0.65rem;
+		color: #8b949e;
+		margin-bottom: 4px;
+	}
+
+	.xp-how {
+		font-size: 0.65rem;
+		color: #58a6ff;
+		text-decoration: none;
+	}
+
+	.xp-how:hover {
+		text-decoration: underline;
 	}
 
 	.heatmap {

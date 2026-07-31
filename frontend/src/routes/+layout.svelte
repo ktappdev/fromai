@@ -5,6 +5,7 @@
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import BadgeToast from '$lib/components/BadgeToast.svelte';
+	import LevelToast from '$lib/components/LevelToast.svelte';
 	import { getBadgeDef, type BadgeDef } from '$lib/gamification.js';
 
 	let { children } = $props();
@@ -21,6 +22,9 @@
 	let currentToast = $state<BadgeDef | null>(null);
 	let baselineBadgeIds = $state<Set<string>>(new Set());
 	let userStatsId = $state<string | null>(null);
+	// Level toast state
+	let levelToast = $state<{ visible: boolean; newLevel: number }>({ visible: false, newLevel: 1 });
+	let previousLevel = $state<number | null>(null);
 
 	async function loadData() {
 		try {
@@ -95,6 +99,10 @@
 					if (stats.badges && Array.isArray(stats.badges)) {
 						baselineBadgeIds = new Set(stats.badges);
 					}
+					// Store initial level as baseline
+					if (stats.level && previousLevel === null) {
+						previousLevel = stats.level;
+					}
 
 					// Subscribe to user_stats for real-time badge updates
 					subPromise = pb.subscribeToUserStats(stats.id, (updatedStats: any) => {
@@ -113,6 +121,18 @@
 								// Update baseline
 								baselineBadgeIds = new Set(updatedStats.badges);
 							}
+						}
+						// Level up detection: only fire if we're not on the onboarding page
+						if (
+							updatedStats.level &&
+							previousLevel !== null &&
+							updatedStats.level > previousLevel &&
+							$page.url.pathname !== '/onboarding'
+						) {
+							levelToast = { visible: true, newLevel: updatedStats.level };
+							previousLevel = updatedStats.level;
+						} else if (updatedStats.level) {
+							previousLevel = updatedStats.level;
 						}
 					});
 					subPromise.then((u) => {
@@ -143,6 +163,10 @@
 
 	function handleToastDismiss() {
 		currentToast = null;
+	}
+
+	function handleLevelToastDismiss() {
+		levelToast = { visible: false, newLevel: levelToast.newLevel };
 	}
 
 	function toggleSidebar() {
@@ -353,6 +377,10 @@
 
 	{#if currentToast}
 		<BadgeToast badge={currentToast} visible={true} onDismiss={handleToastDismiss} />
+	{/if}
+
+	{#if levelToast.visible}
+		<LevelToast newLevel={levelToast.newLevel} visible={true} onDismiss={handleLevelToastDismiss} />
 	{/if}
 
 	<!-- Mobile Bottom Nav -->
