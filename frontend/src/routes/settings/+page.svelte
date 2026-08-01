@@ -147,39 +147,23 @@
 		}
 	}
 
-	onMount(async () => {
-		console.log('[Settings] onMount - auth check starting');
-		const token = pb.getAuthToken();
-		console.log('[Settings] token present:', !!token);
-
-		// Skip auth check if no token exists (truly unauthenticated)
-		if (!token) {
-			console.log('[Settings] no token, skipping settings load');
+	onMount(() => {
+		// Skip load if no token (truly unauthenticated)
+		if (!pb.getAuthToken()) {
 			loading = false;
 			return;
 		}
-
-		// Always try to load settings data if token exists (token may still be valid for API calls even if authRefresh fails)
-		console.log('[Settings] loading settings data (API key and Telegram status)');
 		loadKey();
 		loadTelegramStatus();
 		loadSkillLevel();
-
-		// Verify session is valid for logging/debugging purposes
-		try {
-			console.log('[Settings] calling getMe()');
-			const user = await pb.getMe();
-			console.log('[Settings] getMe result:', user ? 'user found' : 'user is null');
-		} catch (e) {
-			console.error('[Settings] getMe failed (settings data may still load):', e);
-		}
 	});
 </script>
 
 <div class="settings">
 	<h2>Settings</h2>
 
-	<div class="section">
+	<!-- Skill Level — hero -->
+	<div class="section section-skill">
 		<h3>Skill Level</h3>
 		<p class="desc">
 			Tell AI agents your experience level so they can scope tasks appropriately.
@@ -205,42 +189,71 @@
 		</div>
 
 		<div class="skill-save-row">
-			<button onclick={saveSkillLevel} disabled={!skillChanged || skillSaving} class="skill-save-btn">
+			<button onclick={saveSkillLevel} disabled={!skillChanged || skillSaving} class="btn-sm primary">
 				{skillSaving ? 'Saving...' : 'Save'}
 			</button>
 			{#if skillError}
-				<span class="skill-error">{skillError}</span>
+				<span class="error">{skillError}</span>
 			{:else if skillSaved}
-				<span class="skill-saved">✓ Saved</span>
+				<span class="success">✓ Saved</span>
+			{/if}
+		</div>
+
+		<p class="cross-link">Set your level above, then <a href="#skill-download">download the AI Agent Skill file →</a></p>
+	</div>
+
+	<!-- AI Agent Skill + CLI API Key — 2-col grid -->
+	<div class="agent-grid">
+		<div class="section section-skill-download" id="skill-download">
+			<h3>AI Agent Skill</h3>
+			<p class="desc">
+				<span class="required">REQUIRED</span> — Download the fromai skill file for your AI agent. This is required. Without it, the AI agent won't know how to scope tasks or determine difficulty. Place it where your agent looks for skills:
+				<code>Claude Code</code> → <code>.claude/skills/</code> · <code>Cursor</code> → <code>.cursor/rules/</code> · <code>Copilot</code> → <code>.github/copilot-instructions.md</code>
+			</p>
+			<div class="skill-download">
+				<button onclick={downloadSkill} class="btn-sm primary download-btn">⬇ Download SKILL.md</button>
+				<span class="or-divider">or</span>
+				<code class="skill-cmd">curl -O https://raw.githubusercontent.com/ktappdev/fromai/main/skills/fromai/SKILL.md</code>
+				<button
+					onclick={() => {
+						navigator.clipboard.writeText('curl -O https://raw.githubusercontent.com/ktappdev/fromai/main/skills/fromai/SKILL.md');
+						skillCopied = true;
+						setTimeout(() => (skillCopied = false), 2000);
+					}}
+					class="btn-sm copy-btn"
+				>
+					{skillCopied ? '✓ Copied' : 'Copy'}
+				</button>
+			</div>
+		</div>
+
+		<div class="section">
+			<h3>CLI API Key</h3>
+			<p class="desc">
+				Use this key with the fromai CLI to authenticate from the terminal.
+				Run <code>fai init --key &lt;key&gt;</code> to set it up.
+			</p>
+			<p class="cross-link cli">Need to install the CLI first? <a href="/install">Install CLI →</a></p>
+
+			{#if loading}
+				<p class="muted">Loading...</p>
+			{:else}
+				<div class="key-row">
+					<code class="key-display">{apiKey ? apiKey.slice(0, 16) + '...' + apiKey.slice(-8) : 'No key generated'}</code>
+					<div class="key-actions">
+						<button onclick={copyKey} disabled={!apiKey} class="btn-sm">
+							{copied ? 'Copied!' : 'Copy'}
+						</button>
+						<button onclick={regenerate} disabled={regenerating} class="btn-sm danger">
+							{regenerating ? 'Generating...' : 'Regenerate'}
+						</button>
+					</div>
+				</div>
 			{/if}
 		</div>
 	</div>
 
-	<div class="section">
-		<h3>CLI API Key</h3>
-		<p class="desc">
-			Use this key with the fromai CLI to authenticate from the terminal.
-			Run <code>fai init --key &lt;key&gt;</code> to set it up.
-		</p>
-		<p class="cross-link">Need to install the CLI first? <a href="/install">Install CLI →</a></p>
-
-		{#if loading}
-			<p class="muted">Loading...</p>
-		{:else}
-			<div class="key-row">
-				<code class="key-display">{apiKey ? apiKey.slice(0, 16) + '...' + apiKey.slice(-8) : 'No key generated'}</code>
-				<div class="key-actions">
-					<button onclick={copyKey} disabled={!apiKey}>
-						{copied ? 'Copied!' : 'Copy'}
-					</button>
-					<button onclick={regenerate} disabled={regenerating} class="danger">
-						{regenerating ? 'Generating...' : 'Regenerate'}
-					</button>
-				</div>
-			</div>
-		{/if}
-	</div>
-
+	<!-- Telegram — full width -->
 	<div class="section">
 		<h3>Telegram Notifications</h3>
 		<p class="desc">
@@ -261,7 +274,7 @@
 						maxlength="6"
 						disabled={telegramLoading}
 					/>
-					<button onclick={verifyTelegram} disabled={telegramLoading || !telegramCode.trim()}>
+					<button onclick={verifyTelegram} disabled={telegramLoading || !telegramCode.trim()} class="btn-sm primary">
 						{telegramLoading ? 'Verifying...' : 'Verify'}
 					</button>
 				</div>
@@ -276,7 +289,7 @@
 			<div class="telegram-connected">
 				<p class="status">Notifications active ✓</p>
 				<p class="chat-id">Chat ID: {telegramStatus.chat_id}</p>
-				<button onclick={unsubscribeTelegram} disabled={telegramLoading} class="danger">
+				<button onclick={unsubscribeTelegram} disabled={telegramLoading} class="btn-sm danger">
 					{telegramLoading ? 'Unsubscribing...' : 'Unsubscribe'}
 				</button>
 				{#if telegramError}
@@ -288,84 +301,16 @@
 			</div>
 		{/if}
 	</div>
-
-	<div class="section">
-		<h3>AI Agent Skill</h3>
-		<p class="desc">
-			<span class="required">REQUIRED</span> — Download the fromai skill file for your AI agent. This is required. Without it, the AI agent won't know how to scope tasks or determine difficulty. Place it where your agent looks for skills:
-			<code>Claude Code</code> → <code>.claude/skills/</code> · <code>Cursor</code> → <code>.cursor/rules/</code> · <code>Copilot</code> → <code>.github/copilot-instructions.md</code>
-		</p>
-		<div class="skill-download">
-			<button onclick={downloadSkill} class="download-btn">⬇ Download SKILL.md</button>
-			<span class="or-divider">or</span>
-			<code class="skill-cmd">curl -O https://raw.githubusercontent.com/ktappdev/fromai/main/skills/fromai/SKILL.md</code>
-			<button onclick={() => { navigator.clipboard.writeText('curl -O https://raw.githubusercontent.com/ktappdev/fromai/main/skills/fromai/SKILL.md'); skillCopied = true; setTimeout(() => skillCopied = false, 2000); }} class="copy-btn">
-				{skillCopied ? '✓ Copied' : 'Copy'}
-			</button>
-		</div>
-	</div>
 </div>
 
 <style>
 	.settings {
-		max-width: 520px;
+		max-width: 960px;
 		margin: 24px 32px;
 	}
 
-	/* Mobile Responsive */
-	@media (max-width: 767px) {
-		.settings {
-			margin: 16px;
-		}
-
-		.key-row {
-			flex-direction: column;
-			align-items: stretch;
-		}
-
-		.key-display {
-			width: 100%;
-		}
-
-		.key-actions {
-			justify-content: stretch;
-		}
-
-		.key-actions button {
-			flex: 1;
-		}
-
-		.skill-download {
-			flex-direction: column;
-			align-items: stretch;
-		}
-
-		.skill-cmd {
-			width: 100%;
-		}
-
-		.input-row {
-			flex-direction: column;
-			align-items: stretch;
-		}
-
-		.input-row input {
-			width: 100%;
-			box-sizing: border-box;
-			font-size: 16px;
-			padding: 12px 10px;
-		}
-
-		.key-actions button,
-		.input-row button,
-		.download-btn,
-		.copy-btn,
-		.telegram-connected button,
-		.skill-save-btn {
-			min-height: 44px;
-			font-size: 16px;
-			padding: 12px 16px;
-		}
+	.settings > * + * {
+		margin-top: 16px;
 	}
 
 	h2 {
@@ -379,9 +324,10 @@
 		color: #238636;
 	}
 
+	/* Section base */
 	.section {
 		background: #0d1117;
-		border: 1px solid #1a1a1a;
+		border: 1px solid #30363d;
 		padding: 18px 20px;
 	}
 
@@ -391,9 +337,13 @@
 		margin: 0 0 8px;
 	}
 
-	.desc {
+	.desc,
+	.cross-link {
 		color: #8b949e;
 		font-size: 0.7rem;
+	}
+
+	.desc {
 		margin: 0 0 14px;
 		line-height: 1.5;
 	}
@@ -409,19 +359,94 @@
 		font-weight: 600;
 	}
 
-	.cross-link {
-		color: #8b949e;
+	/* Shared button base */
+	.btn-sm {
+		background: #1a1a1a;
+		color: #c9d1d9;
+		border: 1px solid #30363d;
+		padding: 5px 12px;
 		font-size: 0.7rem;
-		margin: 0 0 14px;
+		cursor: pointer;
+		font-family: inherit;
+		transition: background 0.12s;
+	}
+
+	.btn-sm:hover:not(:disabled) {
+		background: #30363d;
+	}
+
+	.btn-sm:disabled {
+		opacity: 0.5;
+	}
+
+	.btn-sm.danger:hover:not(:disabled) {
+		background: #da3633;
+		border-color: #da3633;
+		color: #fff;
+	}
+
+	.btn-sm.primary {
+		background: #238636;
+		color: #000;
+		border-color: #238636;
+	}
+
+	.btn-sm.primary:hover:not(:disabled) {
+		background: #2ea043;
+	}
+
+	/* Skill Level hero */
+	.section-skill {
+		padding: 24px 24px 20px;
+		border: 1px solid #30363d;
+		border-left: 4px solid #238636;
+		background: #0d1117;
+		position: relative;
+	}
+
+	.section-skill::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 2px;
+		background: linear-gradient(90deg, #238636, transparent);
+	}
+
+	.section-skill h3 {
+		font-size: 0.9rem;
+		color: #e2e8f0;
+	}
+
+	.section-skill-download {
+		border: 1px dashed #30363d;
+	}
+
+	.cross-link {
+		margin-top: 12px;
+		padding-top: 12px;
+		border-top: 1px solid #1a1a1a;
 	}
 
 	.cross-link a {
-		color: #3fb950;
+		color: #58a6ff;
 		text-decoration: none;
 	}
 
-	.cross-link a:hover {
-		text-decoration: underline;
+	.cross-link.cli {
+		margin-top: 0;
+		padding-top: 0;
+		border-top: 0;
+		margin-bottom: 14px;
+	}
+
+	/* 2-col grid for AI Agent Skill + CLI API Key */
+	.agent-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 16px;
+		align-items: start;
 	}
 
 	/* Skill level */
@@ -493,37 +518,6 @@
 		gap: 10px;
 	}
 
-	.skill-save-btn {
-		background: #238636;
-		color: #000;
-		border: none;
-		padding: 5px 12px;
-		font-size: 0.7rem;
-		font-weight: 600;
-		cursor: pointer;
-		font-family: inherit;
-		transition: background 0.15s, opacity 0.15s;
-	}
-
-	.skill-save-btn:hover:not(:disabled) {
-		background: #2ea043;
-	}
-
-	.skill-save-btn:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
-
-	.skill-saved {
-		color: #238636;
-		font-size: 0.7rem;
-	}
-
-	.skill-error {
-		color: #f85149;
-		font-size: 0.7rem;
-	}
-
 	.muted {
 		color: #6e7681;
 		font-size: 0.75rem;
@@ -555,32 +549,6 @@
 		flex-shrink: 0;
 	}
 
-	.key-actions button {
-		background: #1a1a1a;
-		color: #c9d1d9;
-		border: 1px solid #30363d;
-		padding: 5px 12px;
-		font-size: 0.7rem;
-		cursor: pointer;
-		font-family: inherit;
-		transition: background 0.12s;
-	}
-
-	.key-actions button:hover:not(:disabled) {
-		background: #30363d;
-	}
-
-	.key-actions button:disabled {
-		opacity: 0.5;
-		cursor: default;
-	}
-
-	.key-actions button.danger:hover:not(:disabled) {
-		background: #da3633;
-		border-color: #da3633;
-		color: white;
-	}
-
 	.telegram-form,
 	.telegram-connected {
 		margin-top: 8px;
@@ -594,9 +562,13 @@
 	}
 
 	.prompt {
-		color: #238636;
 		font-size: 0.7rem;
 		flex-shrink: 0;
+	}
+
+	.prompt,
+	.telegram-connected .status {
+		color: #238636;
 	}
 
 	.input-row input {
@@ -620,28 +592,7 @@
 		opacity: 0.5;
 	}
 
-	.input-row button {
-		background: #238636;
-		color: white;
-		border: 1px solid #238636;
-		padding: 5px 12px;
-		font-size: 0.7rem;
-		cursor: pointer;
-		font-family: inherit;
-		transition: background 0.12s;
-	}
-
-	.input-row button:hover:not(:disabled) {
-		background: #2ea043;
-	}
-
-	.input-row button:disabled {
-		opacity: 0.5;
-		cursor: default;
-	}
-
 	.telegram-connected .status {
-		color: #238636;
 		font-size: 0.75rem;
 		margin: 0 0 4px;
 	}
@@ -652,44 +603,21 @@
 		margin: 0 0 10px;
 	}
 
-	.telegram-connected button {
-		background: #1a1a1a;
-		color: #c9d1d9;
-		border: 1px solid #30363d;
-		padding: 5px 12px;
+	.error,
+	.success {
 		font-size: 0.7rem;
-		cursor: pointer;
-		font-family: inherit;
-		transition: background 0.12s;
-	}
-
-	.telegram-connected button:hover:not(:disabled) {
-		background: #30363d;
-	}
-
-	.telegram-connected button.danger:hover:not(:disabled) {
-		background: #da3633;
-		border-color: #da3633;
-		color: white;
-	}
-
-	.telegram-connected button:disabled {
-		opacity: 0.5;
-		cursor: default;
+		margin: 6px 0 0;
 	}
 
 	.error {
 		color: #da3633;
-		font-size: 0.7rem;
-		margin: 6px 0 0;
 	}
 
 	.success {
 		color: #238636;
-		font-size: 0.7rem;
-		margin: 6px 0 0;
 	}
 
+	/* Skill download */
 	.skill-download {
 		display: flex;
 		align-items: center;
@@ -698,21 +626,11 @@
 	}
 
 	.download-btn {
-		background: #238636;
-		color: #000;
-		text-decoration: none;
-		padding: 6px 14px;
-		font-size: 0.7rem;
+		padding: 8px 16px;
+		font-size: 0.75rem;
 		font-weight: 600;
-		font-family: inherit;
-		cursor: pointer;
-		transition: background 0.15s;
 		flex-shrink: 0;
 		white-space: nowrap;
-	}
-
-	.download-btn:hover {
-		background: #2ea043;
 	}
 
 	.or-divider {
@@ -733,19 +651,63 @@
 	}
 
 	.copy-btn {
-		background: #1a1a1a;
-		color: #c9d1d9;
-		border: 1px solid #30363d;
-		padding: 6px 12px;
-		font-size: 0.7rem;
-		cursor: pointer;
-		font-family: inherit;
-		transition: background 0.12s;
 		flex-shrink: 0;
 		white-space: nowrap;
 	}
 
-	.copy-btn:hover {
-		background: #30363d;
+	/* Mobile Responsive */
+	@media (max-width: 767px) {
+		.settings {
+			margin: 16px;
+		}
+
+		.agent-grid {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.btn-sm {
+			min-height: 44px;
+			font-size: 16px;
+			padding: 12px 16px;
+		}
+
+		.key-row {
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		.key-display {
+			width: 100%;
+		}
+
+		.key-actions {
+			justify-content: stretch;
+		}
+
+		.key-actions .btn-sm {
+			flex: 1;
+		}
+
+		.skill-download {
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		.skill-cmd {
+			width: 100%;
+		}
+
+		.input-row {
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		.input-row input {
+			width: 100%;
+			box-sizing: border-box;
+			font-size: 16px;
+			padding: 12px 10px;
+		}
 	}
 </style>

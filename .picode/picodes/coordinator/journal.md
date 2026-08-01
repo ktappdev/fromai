@@ -236,3 +236,24 @@ Done: Badges dashboard redesigned (reviewer approved, 302 lines); level system f
 Doing: Waiting on user to test scroll fix and decide commit strategy
 Next: Commit the full pile of uncommitted work (gamification fixes, AGENTS.md, skill changes, badges redesign, level system, scroll fix)
 Blockers: none
+
+<!-- 2026-07-31 23:48 -->
+Working on: Redesigning the fromai settings page layout (skill level prominent, full-width desktop, skill download surfaced)
+Done: Level system full-stack implemented + reviewed + bug-fixed; settings scroll fixed (overflow-y auto); badges dashboard redesigned
+Doing: Designer spec'ing settings page layout redesign
+Next: Builder implements settings layout, then commit full pile of uncommitted work
+Blockers: none
+
+<!-- 2026-07-31 23:49 -->
+Working on: Redesigning settings page layout (skill level prominent, full-width desktop, 2-col grid, skill download surfaced)
+Done: Level system full-stack implemented + reviewed + XP bugs fixed; settings scroll fixed (overflow-y: auto); badges dashboard redesigned
+Doing: Builder implementing settings layout redesign per designer spec
+Next: Verify typecheck + line count, then commit full pile of work
+Blockers: none
+
+<!-- 2026-07-31 23:52 -->
+Working on: fromai project — gamification fixes, docs, skill overhaul, badges redesign, level system, settings scroll + layout
+Done: Gamification bugs fixed (9/9 approved), AGENTS.md rewritten, SKILL.md broadened + trigger removed, badges dashboard redesigned, level system full-stack implemented (skill_level + XP/level), settings scroll fixed + layout redesigned (skill level prominent, full-width desktop, 2-col grid)
+Doing: Waiting on user to review settings page and decide on commit strategy
+Next: Commit the pile (gamification fixes, AGENTS.md, skill changes, badges redesign, level system, settings redesign)
+Blockers: none
