@@ -31,7 +31,7 @@
 	.track {
 		flex: 1;
 		height: 6px;
-		background: #21262d;
+		background: var(--surface-2);
 		border-radius: 2px;
 		overflow: hidden;
 	}

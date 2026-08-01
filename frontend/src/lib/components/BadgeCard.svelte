@@ -17,6 +17,9 @@
 		delay?: number;
 	} = $props();
 
+	const prefersReducedMotion =
+		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 	let pct = $derived(
 		badge.progress && badge.progress.target > 0
 			? Math.min(100, Math.round((badge.progress.current / badge.progress.target) * 100))
@@ -27,7 +30,7 @@
 	let variant = $derived(badge.earned ? 'earned' : badge.progress && badge.progress.current > 0 ? 'progress' : 'locked');
 </script>
 
-<div class="card {variant}-card" style="animation-delay: {delay}ms">
+<div class="card {variant}-card" style="animation-delay: {prefersReducedMotion ? 0 : delay}ms">
 	<div class="card-top">
 		<span class="card-icon" class:locked-icon={variant === 'locked'}>{badge.icon}</span>
 		{#if variant === 'earned'}
@@ -118,7 +121,7 @@
 	/* Locked */
 	.locked-card {
 		background: var(--bg-elevated);
-		border: 1px solid #21262d;
+		border: 1px solid var(--surface-2);
 		padding: 14px;
 		transition: border-color var(--t-std);
 	}

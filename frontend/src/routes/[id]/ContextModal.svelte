@@ -7,8 +7,17 @@
 
 	const labels = ['File:', 'Purpose:', 'Problem:', 'Property:', 'Constraints:', 'Success:', 'Available tools:'];
 
+	function escapeHtml(text: string): string {
+		return text
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#039;');
+	}
+
 	function formatContent(text: string): string {
-		let formatted = text;
+		let formatted = escapeHtml(text);
 		for (const label of labels) {
 			formatted = formatted.replace(label, `<span class="label">${label}</span><br><br>`);
 		}

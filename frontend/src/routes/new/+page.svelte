@@ -91,21 +91,21 @@
 
 	.welcome h2 {
 		margin-top: 0;
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-size: 0.9rem;
 		font-weight: 600;
 	}
 
 	.welcome h2::before {
 		content: '$ ';
-		color: #238636;
+		color: var(--accent-green);
 	}
 
 	.error {
 		background: rgba(218, 54, 51, 0.1);
-		color: #f85149;
+		color: var(--accent-red);
 		padding: 8px 12px;
-		border-left: 2px solid #da3633;
+		border-left: 2px solid var(--accent-red-bg);
 		margin-bottom: 16px;
 		font-size: 0.8rem;
 		border-radius: 3px;
@@ -119,12 +119,12 @@
 		display: block;
 		margin-bottom: 4px;
 		font-size: 0.75rem;
-		color: #8b949e;
+		color: var(--text-secondary);
 	}
 
 	.field label::before {
 		content: '> ';
-		color: #238636;
+		color: var(--accent-green);
 	}
 
 	.field input,
@@ -132,9 +132,9 @@
 	.field select {
 		width: 100%;
 		padding: 8px 10px;
-		border: 1px solid #30363d;
-		background: #0d1117;
-		color: #e2e8f0;
+		border: 1px solid var(--border-default);
+		background: var(--bg-surface);
+		color: var(--text-primary);
 		font-family: inherit;
 		font-size: 0.85rem;
 		box-sizing: border-box;
@@ -146,7 +146,7 @@
 	.field input:focus,
 	.field textarea:focus,
 	.field select:focus {
-		border-color: #238636;
+		border-color: var(--accent-green);
 	}
 
 	.field textarea {
@@ -154,8 +154,8 @@
 	}
 
 	button[type='submit'] {
-		background: #238636;
-		color: #000;
+		background: var(--accent-green);
+		color: var(--text-inverse);
 		border: none;
 		padding: 8px 16px;
 		font-size: 0.85rem;
@@ -167,7 +167,7 @@
 	}
 
 	button[type='submit']:hover:not(:disabled) {
-		background: #2ea043;
+		background: var(--accent-green-hover);
 	}
 
 	button[type='submit']:disabled {

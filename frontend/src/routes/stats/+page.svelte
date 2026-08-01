@@ -223,18 +223,18 @@
 	.heatmap-week { display: flex; flex-direction: column; gap: 2px; }
 	.heatmap-cell { width: 10px; height: 10px; border-radius: 1px; }
 	.heatmap-cell.level-0 { background: var(--bg-elevated); }
-	.heatmap-cell.level-1 { background: #0e4429; }
-	.heatmap-cell.level-2 { background: #006d32; }
-	.heatmap-cell.level-3 { background: #26a641; }
+	.heatmap-cell.level-1 { background: var(--heatmap-0); }
+	.heatmap-cell.level-2 { background: var(--heatmap-1); }
+	.heatmap-cell.level-3 { background: var(--heatmap-2); }
 	.heatmap-legend { display: flex; align-items: center; gap: 4px; margin-top: 8px; justify-content: flex-end; }
 	.legend-label { font-size: 0.6rem; color: var(--text-secondary); }
 	.legend-cell { width: 10px; height: 10px; border-radius: 1px; display: inline-block; }
-	.legend-cell.level-0 { background: var(--bg-elevated); border: 1px solid #21262d; }
-	.legend-cell.level-1 { background: #0e4429; }
-	.legend-cell.level-2 { background: #006d32; }
-	.legend-cell.level-3 { background: #26a641; }
+	.legend-cell.level-0 { background: var(--bg-elevated); border: 1px solid var(--surface-2); }
+	.legend-cell.level-1 { background: var(--heatmap-0); }
+	.legend-cell.level-2 { background: var(--heatmap-1); }
+	.legend-cell.level-3 { background: var(--heatmap-2); }
 
-	.grade-summary { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #21262d; }
+	.grade-summary { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--surface-2); }
 	.gs-label { font-size: 0.75rem; color: var(--text-secondary); }
 	.gs-value { font-size: 1.1rem; color: var(--text-primary); font-weight: 700; }
 	.grade-bars { margin-top: 8px; }

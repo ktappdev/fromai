@@ -24,6 +24,9 @@
 	let stats = $state<any>(null);
 	let todayChallenge = $state<any>(null);
 
+	const prefersReducedMotion =
+		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 	onMount(() => {
 		const hasToken = !!pb.getAuthToken();
 		if (!hasToken) {
@@ -41,6 +44,12 @@
 			// Fetch gamification data
 			pb.getMyStats().then((s) => { stats = s; }).catch(() => {});
 			pb.getTodayChallenge().then((c) => { todayChallenge = c; }).catch(() => {});
+		}
+
+		if (prefersReducedMotion) {
+			// Reduced motion: show static headline, skip typewriter + leak animations
+			headline = fullHeadline;
+			return;
 		}
 
 		const typeInterval = setInterval(() => {
@@ -200,7 +209,7 @@
 		height: 100%;
 		position: relative;
 		overflow: hidden;
-		background: #000;
+		background: var(--bg-primary);
 	}
 
 	.hero::before {
@@ -248,16 +257,16 @@
 	}
 
 	.prompt {
-		color: #238636;
+		color: var(--accent-green);
 		margin-right: 8px;
 	}
 
 	.title {
-		color: #e2e8f0;
+		color: var(--text-primary);
 	}
 
 	.cursor {
-		color: #58a6ff;
+		color: var(--accent-blue);
 		animation: blink 1s step-end infinite;
 	}
 
@@ -268,7 +277,7 @@
 	.tagline {
 		font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
 		font-size: 1.05rem;
-		color: #8b949e;
+		color: var(--text-secondary);
 		margin: 0 0 16px;
 		min-height: 1.5em;
 	}
@@ -276,7 +285,7 @@
 	.subtext {
 		font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
 		font-size: 0.8rem;
-		color: #6e7681;
+		color: var(--text-muted);
 		margin: 0 0 32px;
 		line-height: 1.6;
 	}
@@ -285,7 +294,7 @@
 		display: inline-block;
 		width: 2px;
 		height: 1em;
-		background: #58a6ff;
+		background: var(--accent-blue);
 		vertical-align: text-bottom;
 		margin-left: 2px;
 		animation: blink 1s step-end infinite;
@@ -312,22 +321,22 @@
 	}
 
 	.btn.primary {
-		background: #238636;
-		color: #000;
+		background: var(--accent-green);
+		color: var(--text-inverse);
 	}
 
 	.btn.primary:hover {
-		background: #2ea043;
+		background: var(--accent-green-hover);
 	}
 
 	.btn.ghost {
 		background: transparent;
-		color: #c9d1d9;
-		border: 1px solid #30363d;
+		color: var(--text-bright);
+		border: 1px solid var(--border-default);
 	}
 
 	.btn.ghost:hover {
-		border-color: #30363d;
+		border-color: var(--border-default);
 		background: rgba(139, 148, 158, 0.06);
 	}
 
@@ -340,18 +349,18 @@
 
 	.dashboard h1 {
 		margin: 0 0 8px;
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-size: 1rem;
 		font-weight: 600;
 	}
 
 	.dashboard h1::before {
 		content: '$ ';
-		color: #238636;
+		color: var(--accent-green);
 	}
 
 	.dashboard .sub {
-		color: #8b949e;
+		color: var(--text-secondary);
 		font-size: 0.8rem;
 		margin: 0;
 	}
@@ -359,7 +368,7 @@
 	.streak-banner {
 		background: rgba(35, 134, 54, 0.1);
 		border: 1px solid rgba(35, 134, 54, 0.3);
-		border-left: 3px solid #238636;
+		border-left: 3px solid var(--accent-green);
 		padding: 12px 16px;
 		border-radius: 4px;
 		margin: 24px 0;
@@ -373,20 +382,20 @@
 	}
 
 	.streak-text {
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-size: 0.9rem;
 		font-weight: 500;
 	}
 
 	.best-streak {
-		color: #8b949e;
+		color: var(--text-secondary);
 		font-size: 0.8rem;
 	}
 
 	.challenge-card {
-		background: #0d1117;
-		border: 1px solid #30363d;
-		border-left: 3px solid #58a6ff;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
+		border-left: 3px solid var(--accent-blue);
 		border-radius: 4px;
 		padding: 20px;
 		margin: 24px 0;
@@ -394,14 +403,14 @@
 
 	.challenge-card h2 {
 		margin: 0 0 16px;
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-size: 0.95rem;
 		font-weight: 600;
 	}
 
 	.challenge-card h2::before {
 		content: '$ ';
-		color: #238636;
+		color: var(--accent-green);
 	}
 
 	.challenge-content {
@@ -418,7 +427,7 @@
 	}
 
 	.challenge-title {
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-size: 1rem;
 		font-weight: 500;
 	}
@@ -433,17 +442,17 @@
 
 	.difficulty-badge.easy {
 		background: rgba(35, 134, 54, 0.2);
-		color: #3fb950;
+		color: var(--accent-green-dim);
 	}
 
 	.difficulty-badge.medium {
 		background: rgba(187, 128, 9, 0.2);
-		color: #d29922;
+		color: var(--accent-amber);
 	}
 
 	.difficulty-badge.hard {
 		background: rgba(218, 54, 51, 0.2);
-		color: #f85149;
+		color: var(--accent-red);
 	}
 
 	.challenge-meta {
@@ -453,11 +462,11 @@
 	}
 
 	.meta-tag {
-		background: #161b22;
-		border: 1px solid #30363d;
+		background: var(--bg-elevated);
+		border: 1px solid var(--border-default);
 		padding: 4px 8px;
 		border-radius: 4px;
-		color: #8b949e;
+		color: var(--text-secondary);
 		font-size: 0.75rem;
 	}
 
@@ -469,14 +478,14 @@
 	}
 
 	.completed-badge {
-		color: #3fb950;
+		color: var(--accent-green-dim);
 		font-size: 0.9rem;
 		font-weight: 500;
 	}
 
 	.grade-badge {
 		background: rgba(35, 134, 54, 0.2);
-		color: #3fb950;
+		color: var(--accent-green-dim);
 		padding: 4px 8px;
 		border-radius: 4px;
 		font-size: 0.8rem;
@@ -493,13 +502,13 @@
 	}
 
 	.no-challenge-text {
-		color: #8b949e;
+		color: var(--text-secondary);
 		font-size: 0.85rem;
 	}
 
 	.badge-preview {
-		background: #0d1117;
-		border: 1px solid #30363d;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-radius: 6px;
 		padding: 20px;
 		margin: 24px 0;
@@ -507,14 +516,14 @@
 
 	.badge-preview h2 {
 		margin: 0 0 16px;
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-size: 0.95rem;
 		font-weight: 600;
 	}
 
 	.badge-preview h2::before {
 		content: '$ ';
-		color: #238636;
+		color: var(--accent-green);
 	}
 
 	.badge-grid {
@@ -524,8 +533,8 @@
 	}
 
 	.badge-item {
-		background: #161b22;
-		border: 1px solid #30363d;
+		background: var(--bg-elevated);
+		border: 1px solid var(--border-default);
 		padding: 12px;
 		border-radius: 4px;
 		display: flex;
@@ -537,7 +546,7 @@
 	}
 
 	.badge-item:hover {
-		border-color: #238636;
+		border-color: var(--accent-green);
 	}
 
 	.badge-icon {
@@ -545,13 +554,13 @@
 	}
 
 	.badge-name {
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-size: 0.75rem;
 		font-weight: 500;
 	}
 
 	.more-link {
-		color: #58a6ff;
+		color: var(--accent-blue);
 		font-size: 0.8rem;
 		text-decoration: none;
 		margin-top: 12px;
@@ -572,7 +581,7 @@
 	}
 
 	.no-badges-text {
-		color: #8b949e;
+		color: var(--text-secondary);
 		font-size: 0.85rem;
 	}
 

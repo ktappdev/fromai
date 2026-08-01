@@ -104,9 +104,9 @@
 
 	.card {
 		position: relative;
-		background: #0d1117;
-		border: 1px solid #30363d;
-		border-left: 3px solid #238636;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
+		border-left: 3px solid var(--accent-green);
 		padding: 32px;
 		width: 100%;
 		max-width: 520px;
@@ -118,23 +118,23 @@
 		position: absolute;
 		top: -10px;
 		left: 12px;
-		background: #0d1117;
+		background: var(--bg-surface);
 		padding: 0 6px;
 		font-size: 0.7rem;
-		color: #238636;
+		color: var(--accent-green);
 		font-family: 'SF Mono', monospace;
 	}
 
 	h2 {
 		margin: 0 0 8px;
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-size: 0.95rem;
 		font-weight: 600;
 	}
 
 	.subtitle {
 		margin: 0 0 24px;
-		color: #8b949e;
+		color: var(--text-secondary);
 		font-size: 0.75rem;
 		line-height: 1.5;
 	}
@@ -152,8 +152,8 @@
 		gap: 12px;
 		width: 100%;
 		text-align: left;
-		background: #0d1117;
-		border: 1px solid #30363d;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-left: 3px solid transparent;
 		border-radius: 4px;
 		padding: 14px;
@@ -165,13 +165,13 @@
 	}
 
 	.option:hover {
-		border-color: #484f58;
-		background: #161b22;
+		border-color: var(--border-hover);
+		background: var(--bg-elevated);
 	}
 
 	.option.selected {
-		border-color: #238636;
-		border-left: 3px solid #238636;
+		border-color: var(--accent-green);
+		border-left: 3px solid var(--accent-green);
 		background: rgba(35, 134, 54, 0.06);
 	}
 
@@ -190,20 +190,20 @@
 
 	.option-label {
 		font-size: 0.85rem;
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-weight: 600;
 	}
 
 	.option-desc {
 		font-size: 0.7rem;
-		color: #8b949e;
+		color: var(--text-secondary);
 		line-height: 1.4;
 	}
 
 	.continue {
 		width: 100%;
-		background: #238636;
-		color: #000;
+		background: var(--accent-green);
+		color: var(--text-inverse);
 		border: none;
 		border-radius: 4px;
 		padding: 8px;
@@ -215,7 +215,7 @@
 	}
 
 	.continue:hover:not(:disabled) {
-		background: #2ea043;
+		background: var(--accent-green-hover);
 	}
 
 	.continue:disabled {
@@ -224,7 +224,7 @@
 	}
 
 	.error {
-		color: #f85149;
+		color: var(--accent-red);
 		font-size: 0.75rem;
 		margin: 10px 0 0;
 	}
@@ -233,8 +233,8 @@
 		width: 100%;
 		margin-top: 8px;
 		background: transparent;
-		color: #8b949e;
-		border: 1px solid #30363d;
+		color: var(--text-secondary);
+		border: 1px solid var(--border-default);
 		border-radius: 4px;
 		padding: 8px;
 		font-size: 0.8rem;
@@ -244,8 +244,8 @@
 	}
 
 	.skip:hover:not(:disabled) {
-		border-color: #484f58;
-		color: #c9d1d9;
+		border-color: var(--border-hover);
+		color: var(--text-bright);
 	}
 
 	.skip:disabled {

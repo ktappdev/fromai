@@ -88,7 +88,7 @@ font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consola
 
 ### Borders
 - Default radius: `4px` (subtle rounding)
-- Card radius: `6px`
+- Card radius: `4px`
 - Input radius: `4px`
 - No pill shapes (avoid 9999px)
 
@@ -157,7 +157,7 @@ Focus: `border-color: #238636`
 ```css
 background: #0d1117;
 border: 1px solid #30363d;
-border-radius: 6px;
+border-radius: 4px;
 padding: 18px 20px;
 transition: border-color 0.15s;
 ```

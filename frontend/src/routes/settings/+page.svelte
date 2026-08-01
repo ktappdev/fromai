@@ -314,39 +314,39 @@
 	}
 
 	h2 {
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-size: 0.95rem;
 		margin: 0 0 20px;
 	}
 
 	h2::before {
 		content: '$ ';
-		color: #238636;
+		color: var(--accent-green);
 	}
 
 	/* Section base */
 	.section {
-		background: #0d1117;
-		border: 1px solid #30363d;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		padding: 18px 20px;
 		border-radius: 4px;
 	}
 
 	h3 {
-		color: #c9d1d9;
+		color: var(--text-bright);
 		font-size: 0.8rem;
 		margin: 0 0 8px;
 	}
 
 	h3::before {
 		content: '$ ';
-		color: #238636;
+		color: var(--accent-green);
 		font-weight: 400;
 	}
 
 	.desc,
 	.cross-link {
-		color: #8b949e;
+		color: var(--text-secondary);
 		font-size: 0.7rem;
 	}
 
@@ -356,23 +356,23 @@
 	}
 
 	.desc code {
-		background: #0a0a0a;
+		background: var(--bg-input);
 		padding: 1px 5px;
 		font-size: 0.7rem;
-		color: #e2e8f0;
+		color: var(--text-primary);
 		border-radius: 2px;
 	}
 
 	.desc .required {
-		color: #da3633;
+		color: var(--accent-red-bg);
 		font-weight: 600;
 	}
 
 	/* Shared button base */
 	.btn-sm {
-		background: #1a1a1a;
-		color: #c9d1d9;
-		border: 1px solid #30363d;
+		background: var(--border-subtle);
+		color: var(--text-bright);
+		border: 1px solid var(--border-default);
 		padding: 5px 12px;
 		font-size: 0.7rem;
 		cursor: pointer;
@@ -382,7 +382,7 @@
 	}
 
 	.btn-sm:hover:not(:disabled) {
-		background: #30363d;
+		background: var(--border-default);
 	}
 
 	.btn-sm:disabled {
@@ -390,27 +390,27 @@
 	}
 
 	.btn-sm.danger:hover:not(:disabled) {
-		background: #da3633;
-		border-color: #da3633;
-		color: #fff;
+		background: var(--accent-red-bg);
+		border-color: var(--accent-red-bg);
+		color: var(--text-on-accent);
 	}
 
 	.btn-sm.primary {
-		background: #238636;
-		color: #000;
-		border-color: #238636;
+		background: var(--accent-green);
+		color: var(--text-inverse);
+		border-color: var(--accent-green);
 	}
 
 	.btn-sm.primary:hover:not(:disabled) {
-		background: #2ea043;
+		background: var(--accent-green-hover);
 	}
 
 	/* Skill Level hero */
 	.section-skill {
 		padding: 24px 24px 20px;
-		border: 1px solid #30363d;
-		border-left: 4px solid #238636;
-		background: #0d1117;
+		border: 1px solid var(--border-default);
+		border-left: 4px solid var(--accent-green);
+		background: var(--bg-surface);
 		position: relative;
 	}
 
@@ -421,26 +421,26 @@
 		left: 0;
 		right: 0;
 		height: 2px;
-		background: linear-gradient(90deg, #238636, transparent);
+		background: linear-gradient(90deg, var(--accent-green), transparent);
 	}
 
 	.section-skill h3 {
 		font-size: 0.9rem;
-		color: #e2e8f0;
+		color: var(--text-primary);
 	}
 
 	.section-skill-download {
-		border: 1px dashed #30363d;
+		border: 1px dashed var(--border-default);
 	}
 
 	.cross-link {
 		margin-top: 12px;
 		padding-top: 12px;
-		border-top: 1px solid #1a1a1a;
+		border-top: 1px solid var(--border-subtle);
 	}
 
 	.cross-link a {
-		color: #58a6ff;
+		color: var(--accent-blue);
 		text-decoration: none;
 	}
 
@@ -471,8 +471,8 @@
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		background: #0d1117;
-		border: 1px solid #30363d;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-left: 3px solid transparent;
 		border-radius: 4px;
 		padding: 12px;
@@ -481,18 +481,18 @@
 	}
 
 	.skill-option:hover {
-		border-color: #484f58;
+		border-color: var(--border-hover);
 	}
 
 	.skill-option:focus-within {
-		border-color: #58a6ff;
-		outline: 2px solid #58a6ff;
+		border-color: var(--accent-blue);
+		outline: 2px solid var(--accent-blue);
 		outline-offset: 2px;
 	}
 
 	.skill-option.selected {
-		border-color: #238636;
-		border-left: 3px solid #238636;
+		border-color: var(--accent-green);
+		border-left: 3px solid var(--accent-green);
 		background: rgba(35, 134, 54, 0.06);
 	}
 
@@ -518,13 +518,13 @@
 
 	.skill-label {
 		font-size: 0.8rem;
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-weight: 600;
 	}
 
 	.skill-desc {
 		font-size: 0.68rem;
-		color: #8b949e;
+		color: var(--text-secondary);
 		line-height: 1.4;
 	}
 
@@ -535,7 +535,7 @@
 	}
 
 	.muted {
-		color: #6e7681;
+		color: var(--text-muted);
 		font-size: 0.75rem;
 	}
 
@@ -549,14 +549,14 @@
 	.key-display {
 		flex: 1;
 		min-width: 0;
-		background: #000;
-		color: #3fb950;
+		background: var(--bg-primary);
+		color: var(--accent-green-dim);
 		padding: 6px 10px;
 		font-size: 0.7rem;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		border: 1px solid #1a1a1a;
+		border: 1px solid var(--border-subtle);
 		border-radius: 3px;
 	}
 
@@ -585,13 +585,13 @@
 
 	.prompt,
 	.telegram-connected .status {
-		color: #238636;
+		color: var(--accent-green);
 	}
 
 	.input-row input {
-		background: #000;
-		color: #c9d1d9;
-		border: 1px solid #30363d;
+		background: var(--bg-primary);
+		color: var(--text-bright);
+		border: 1px solid var(--border-default);
 		padding: 5px 10px;
 		font-size: 0.7rem;
 		font-family: inherit;
@@ -602,7 +602,7 @@
 
 	.input-row input:focus {
 		outline: none;
-		border-color: #238636;
+		border-color: var(--accent-green);
 	}
 
 	.input-row input:disabled {
@@ -615,7 +615,7 @@
 	}
 
 	.telegram-connected .chat-id {
-		color: #8b949e;
+		color: var(--text-secondary);
 		font-size: 0.7rem;
 		margin: 0 0 10px;
 	}
@@ -627,11 +627,11 @@
 	}
 
 	.error {
-		color: #da3633;
+		color: var(--accent-red-bg);
 	}
 
 	.success {
-		color: #238636;
+		color: var(--accent-green);
 	}
 
 	/* Skill download */
@@ -651,18 +651,18 @@
 	}
 
 	.or-divider {
-		color: #484f58;
+		color: var(--border-hover);
 		font-size: 0.65rem;
 	}
 
 	.skill-cmd {
 		flex: 1;
 		min-width: 0;
-		background: #000;
-		color: #c9d1d9;
+		background: var(--bg-primary);
+		color: var(--text-bright);
 		padding: 8px 10px;
 		font-size: 0.65rem;
-		border: 1px solid #1a1a1a;
+		border: 1px solid var(--border-subtle);
 		word-break: break-all;
 		line-height: 1.5;
 		border-radius: 3px;
