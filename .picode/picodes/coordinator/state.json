@@ -8,12 +8,31 @@
   "state": "done",
   "status": "running",
   "holdReason": null,
-  "obligations": [],
+  "obligations": [
+    {
+      "id": "coordinator/01KYXB1209AF8V7FGSBBKJAXDG",
+      "to": "designer",
+      "summary": "Objective: Audit the /stats page and design improvements — better layout, visual",
+      "sentAt": "2026-08-01T00:19:19.178Z",
+      "deadline": "2026-08-01T00:34:19.177Z"
+    }
+  ],
   "owed": [],
-  "barriers": [],
+  "barriers": [
+    {
+      "id": "barrier.coordinator.1785543560412.p",
+      "pending": [
+        "coordinator/01KYXB1209AF8V7FGSBBKJAXDG"
+      ],
+      "mode": "all",
+      "createdAt": "2026-08-01T00:19:20.412Z",
+      "deadline": "2026-08-01T00:34:20.412Z",
+      "message": "Designer stats page spec landed. Dispatch builder to implement, then report to user."
+    }
+  ],
   "startedAt": "2026-07-31T15:44:30.457Z",
-  "lastSeen": "2026-08-01T00:08:35.811Z",
-  "updatedAt": "2026-08-01T00:08:35.811Z",
+  "lastSeen": "2026-08-01T00:22:35.891Z",
+  "updatedAt": "2026-08-01T00:22:35.891Z",
   "capabilities": [
     "urgency",
     "barriers",

@@ -257,3 +257,10 @@ Done: Gamification bugs fixed (9/9 approved), AGENTS.md rewritten, SKILL.md broa
 Doing: Waiting on user to review settings page and decide on commit strategy
 Next: Commit the pile (gamification fixes, AGENTS.md, skill changes, badges redesign, level system, settings redesign)
 Blockers: none
+
+<!-- 2026-08-01 00:19 -->
+Working on: Improving the /stats page UI
+Done: Badges dashboard redesign, level system full-stack (backend + frontend, XP bugs fixed), settings scroll fix, settings layout redesign
+Doing: Designer auditing current stats page + producing improvement spec
+Next: Builder implements stats redesign per spec
+Blockers: none
