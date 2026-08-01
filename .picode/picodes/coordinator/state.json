@@ -15,6 +15,13 @@
       "summary": "Objective: Audit the /stats page and design improvements — better layout, visual",
       "sentAt": "2026-08-01T00:19:19.178Z",
       "deadline": "2026-08-01T00:34:19.177Z"
+    },
+    {
+      "id": "coordinator/01KYXBCB4TN4X9B7RFZB8F3Q51",
+      "to": "builder",
+      "summary": "Continue implementing the stats redesign. Reply via picode_send when fully done ",
+      "sentAt": "2026-08-01T00:25:28.986Z",
+      "deadline": "2026-08-01T00:40:28.986Z"
     }
   ],
   "owed": [],
@@ -28,11 +35,21 @@
       "createdAt": "2026-08-01T00:19:20.412Z",
       "deadline": "2026-08-01T00:34:20.412Z",
       "message": "Designer stats page spec landed. Dispatch builder to implement, then report to user."
+    },
+    {
+      "id": "barrier.coordinator.1785543930572.s",
+      "pending": [
+        "coordinator/01KYXBCB4TN4X9B7RFZB8F3Q51"
+      ],
+      "mode": "all",
+      "createdAt": "2026-08-01T00:25:30.572Z",
+      "deadline": "2026-08-01T00:40:30.572Z",
+      "message": "Builder stats redesign complete. Report to user."
     }
   ],
   "startedAt": "2026-07-31T15:44:30.457Z",
-  "lastSeen": "2026-08-01T00:22:35.891Z",
-  "updatedAt": "2026-08-01T00:22:35.891Z",
+  "lastSeen": "2026-08-01T00:29:35.923Z",
+  "updatedAt": "2026-08-01T00:29:35.923Z",
   "capabilities": [
     "urgency",
     "barriers",

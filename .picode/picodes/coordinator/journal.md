@@ -264,3 +264,31 @@ Done: Badges dashboard redesign, level system full-stack (backend + frontend, XP
 Doing: Designer auditing current stats page + producing improvement spec
 Next: Builder implements stats redesign per spec
 Blockers: none
+
+<!-- 2026-08-01 00:23 -->
+Working on: Redesigning the /stats page UI (summary stats row, hero empty state, language pills, task links, back link)
+Done: Settings page redesigned (skill level prominent, full-width desktop, 2-col grid, skill download surfaced); stats scroll fixed; level system full-stack implemented + reviewed + XP bugs fixed; badges dashboard redesigned; designer produced stats page spec
+Doing: Builder implementing stats page redesign per designer spec
+Next: Verify typecheck + line count, report to user, then commit the full pile of work
+Blockers: none
+
+<!-- 2026-08-01 00:24 -->
+Working on: Redesigning /stats page + committing full pile of work
+Done: Gamification bugs fixed (9/9), AGENTS.md rewritten, SKILL.md broadened + trigger removed, badges dashboard redesigned, level system full-stack (skill_level + XP/level), settings scroll fixed + layout redesigned, .picode added to .gitignore
+Doing: Builder implementing stats page redesign (summary row, hero empty state, language pills, task links, back link)
+Next: Commit the full pile (gamification fixes, docs, skill, badges, level system, settings, stats)
+Blockers: none
+
+<!-- 2026-08-01 00:24 -->
+Working on: Redesigning the /stats page (summary row, hero empty state, language pills, task links, back link)
+Done: Gamification bugs fixed, AGENTS.md rewritten, SKILL.md overhauled, badges dashboard redesigned, level system full-stack implemented + XP bugs fixed, settings scroll fixed + layout redesigned, .picode added to .gitignore
+Doing: Builder implementing stats page redesign per designer spec
+Next: Commit the full pile of uncommitted work (gamification fixes, docs, skill changes, badges redesign, level system, settings redesign, stats redesign, gitignore)
+Blockers: none
+
+<!-- 2026-08-01 00:25 -->
+Working on: Improving fromai frontend UI (stats, settings, badges, level system)
+Done: Badges dashboard redesigned, level system full-stack + XP bugs fixed, settings scroll fixed + layout redesigned, .picode added to .gitignore
+Doing: Stats page redesign (summary row, language pills, task links, hero empty state)
+Next: Verify stats typecheck + line count, then commit the full pile of uncommitted work
+Blockers: none

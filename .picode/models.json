@@ -1,5 +1,5 @@
 {
-  "builder": "commandcode/deepseek/deepseek-v4-flash",
+  "builder": "opencode-go/deepseek-v4-flash",
   "reviewer": "commandcode/deepseek/deepseek-v4-flash",
   "tester": "commandcode/deepseek/deepseek-v4-flash",
   "designer": "streamlake/KAT-Coder-Pro-v2.5",
@@ -11,4 +11,3 @@
   "planner": "opencode-go/deepseek-v4-flash",
   "runner": "commandcode/deepseek/deepseek-v4-flash"
 }
-

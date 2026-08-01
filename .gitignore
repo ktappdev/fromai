@@ -45,3 +45,6 @@ logs/
 # Local issue tracking / state
 .beads/
 .pi/agent-sessions/
+
+# Picode
+.picode/

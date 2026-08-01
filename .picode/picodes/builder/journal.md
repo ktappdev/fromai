@@ -33,3 +33,10 @@ Done: Added skill_level to users, xp/level to user_stats, XP accumulation on sub
 Doing: Nothing — task complete, awaiting coordinator review
 Next: Await coordinator feedback or next assignment
 Blockers: none
+
+<!-- 2026-08-01 00:23 -->
+Working on: Redesigning the /stats page per designer spec (summary stats row, hero empty state, language pills, task links, back link, consistent with badges/settings redesigns)
+Done: Read current stats page (596 lines) and badges page to understand structure, CSS, data flow
+Doing: Investigating XP constants and stats shape from gamification lib and pocketbase client
+Next: Implement full redesign of stats page per spec
+Blockers: none
