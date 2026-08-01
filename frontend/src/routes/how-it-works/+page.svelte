@@ -1,3 +1,7 @@
+<script lang="ts">
+	import CodeBlock from '$lib/components/CodeBlock.svelte';
+</script>
+
 <div class="how-it-works">
 	<h1>how it works</h1>
 	<p class="lead">Your AI agent works on your actual project. As it goes, it decides which problems are worth your attention — and sends them as tasks. Not puzzles. Work that ships.</p>
@@ -10,10 +14,7 @@
 	<section class="step">
 		<h2>02 — task arrives</h2>
 		<p class="step-desc">The agent creates a task using the CLI. It appears instantly in your sidebar.</p>
-		<div class="code-block">
-			<span class="prompt">$</span>
-			<code>fai task create --title "Fix race condition" --language go --starter-code "// TODO"</code>
-		</div>
+		<CodeBlock command='fai task create --title "Fix race condition" --language go --starter-code "// TODO"' />
 	</section>
 
 	<section class="step">
@@ -43,14 +44,8 @@
 	<section class="agents">
 		<h2>For AI agents</h2>
 		<p class="agents-desc">Agent uses <code>fai</code> CLI. Full reference in <code>skills/fromai/SKILL.md</code>.</p>
-		<div class="code-block">
-			<span class="prompt">$</span>
-			<code>fai task list</code>
-		</div>
-		<div class="code-block">
-			<span class="prompt">$</span>
-			<code>fai task grade &lt;id&gt; --grade "A" --feedback "clean solution"</code>
-		</div>
+		<CodeBlock command="fai task list" />
+		<CodeBlock command='fai task grade <id> --grade "A" --feedback "clean solution"' />
 	</section>
 
 	<div class="cta">
@@ -65,18 +60,18 @@
 	}
 
 	h1 {
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-size: 1.1rem;
 		margin: 0 0 8px;
 	}
 
 	h1::before {
 		content: '$ ';
-		color: #238636;
+		color: var(--accent-green);
 	}
 
 	.lead {
-		color: #8b949e;
+		color: var(--text-secondary);
 		font-size: 0.75rem;
 		margin: 0 0 28px;
 		line-height: 1.5;
@@ -87,77 +82,62 @@
 	}
 
 	h2 {
-		color: #c9d1d9;
+		color: var(--text-bright);
 		font-size: 0.85rem;
 		margin: 0 0 6px;
 	}
 
 	h2::before {
 		content: '$ ';
-		color: #238636;
+		color: var(--accent-green);
+		font-weight: 400;
 	}
 
 	.step-desc {
-		color: #8b949e;
+		color: var(--text-secondary);
 		font-size: 0.75rem;
 		margin: 0 0 10px;
 		line-height: 1.5;
 	}
 
-	.code-block {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		background: #0d1117;
-		border: 1px solid #1a1a1a;
-		padding: 8px 12px;
-	}
-
-	.prompt {
-		color: #238636;
-		font-size: 0.75rem;
-		flex-shrink: 0;
-	}
-
-	.code-block code {
-		flex: 1;
-		color: #e2e8f0;
-		font-size: 0.75rem;
-		overflow-x: auto;
-		white-space: nowrap;
-	}
-
 	.grade {
-		background: #0d1117;
-		border: 1px solid #1a1a1a;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-subtle);
 		padding: 8px 12px;
 		margin-top: 10px;
 		font-size: 0.8rem;
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
+		border-radius: 3px;
 	}
 
 	.grade-label {
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-weight: 600;
+	}
+
+	.grade .prompt {
+		color: var(--accent-green);
+		font-size: 0.75rem;
 	}
 
 	.feedback {
 		margin: 0;
-		color: #8b949e;
+		color: var(--text-secondary);
 		font-size: 0.75rem;
 	}
 
 	.setup {
 		margin-bottom: 24px;
+		counter-reset: item;
 	}
 
 	.setup-list {
 		list-style: none;
 		padding: 0;
 		margin: 10px 0 0;
-		color: #8b949e;
+		color: var(--text-secondary);
 		font-size: 0.75rem;
 	}
 
@@ -170,17 +150,14 @@
 	.setup-list li::before {
 		content: counter(item) ".";
 		counter-increment: item;
-		color: #238636;
+		color: var(--accent-green);
 		position: absolute;
 		left: 0;
-	}
-
-	.setup {
-		counter-reset: item;
+		font-weight: 600;
 	}
 
 	.setup-list a {
-		color: #3fb950;
+		color: var(--accent-green-dim);
 		text-decoration: none;
 	}
 
@@ -189,10 +166,11 @@
 	}
 
 	.setup-list code {
-		background: #0d1117;
+		background: var(--bg-surface);
 		padding: 1px 5px;
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-family: inherit;
+		border-radius: 2px;
 	}
 
 	.agents {
@@ -200,32 +178,33 @@
 	}
 
 	.agents-desc {
-		color: #8b949e;
+		color: var(--text-secondary);
 		font-size: 0.75rem;
 		margin: 0 0 10px;
 	}
 
 	.agents-desc code {
-		background: #0d1117;
+		background: var(--bg-surface);
 		padding: 1px 5px;
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-family: inherit;
+		border-radius: 2px;
 	}
 
 	.cta {
 		margin-top: 32px;
 		padding-top: 20px;
-		border-top: 1px solid #1a1a1a;
+		border-top: 1px solid var(--border-subtle);
 	}
 
 	.cta p {
 		margin: 0;
-		color: #c9d1d9;
+		color: var(--text-bright);
 		font-size: 0.8rem;
 	}
 
 	.cta a {
-		color: #3fb950;
+		color: var(--accent-green-dim);
 		text-decoration: none;
 	}
 

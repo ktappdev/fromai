@@ -1,0 +1,195 @@
+/* ─────────────────────────────────────────────
+   fromai — Global Design Tokens (Terminal Aesthetic)
+   Source: design/TOKENS.md
+   ───────────────────────────────────────────── */
+
+:root {
+	/* Backgrounds */
+	--bg-primary: #000000;
+	--bg-surface: #0d1117;
+	--bg-elevated: #161b22;
+	--bg-input: #0a0a0a;
+
+	/* Borders */
+	--border-subtle: #1a1a1a;
+	--border-default: #30363d;
+	--border-hover: #484f58;
+
+	/* Text */
+	--text-primary: #e2e8f0;
+	--text-secondary: #8b949e;
+	--text-muted: #6e7681;
+	--text-inverse: #000000;
+	--text-bright: #c9d1d9;
+
+	/* Accent colors */
+	--accent-green: #238636;
+	--accent-green-hover: #2ea043;
+	--accent-green-dim: #3fb950;
+	--accent-blue: #58a6ff;
+	--accent-amber: #d29922;
+	--accent-orange: #f0883e;
+	--accent-red: #f85149;
+	--accent-red-bg: #da3633;
+
+	/* Syntax highlighting */
+	--syntax-keyword: #ff7b72;
+	--syntax-string: #a5d6ff;
+	--syntax-comment: #6e7681;
+	--syntax-function: #d2a8ff;
+	--syntax-number: #79c0ff;
+	--syntax-operator: #ff7b72;
+
+	/* Fonts */
+	--font-mono: 'SF Mono', 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace;
+
+	/* Type scale */
+	--font-display: 2.6rem;
+	--font-h1: 1.1rem;
+	--font-h2: 0.95rem;
+	--font-h3: 0.85rem;
+	--font-body: 0.85rem;
+	--font-small: 0.75rem;
+	--font-micro: 0.65rem;
+	--font-code: 0.75rem;
+
+	/* Line heights */
+	--lh-body: 1.6;
+	--lh-heading: 1.3;
+	--lh-code: 1.5;
+
+	/* Spacing (8px grid) */
+	--space-xs: 4px;
+	--space-sm: 8px;
+	--space-md: 16px;
+	--space-lg: 24px;
+	--space-xl: 32px;
+	--space-2xl: 48px;
+
+	/* Radii */
+	--radius-default: 4px;
+	--radius-card: 6px;
+	--radius-input: 4px;
+
+	/* Shadows */
+	--shadow-hard: 4px 4px 0px #000000;
+	--shadow-card-hover: 0 4px 12px rgba(35, 134, 54, 0.15);
+
+	/* Motion */
+	--t-fast: 0.12s;
+	--t-std: 0.15s;
+	--t-slow: 0.3s;
+	--ease-default: ease;
+	--ease-snap: ease-out;
+
+	/* Terminal traffic lights */
+	--dot-red: #ff5f56;
+	--dot-yellow: #ffbd2e;
+	--dot-green: #27c93f;
+
+	/* Focus ring */
+	--focus-ring: 2px solid var(--accent-blue);
+}
+
+/* ── Global base ── */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	margin: 0;
+	font-family: var(--font-mono);
+	background: var(--bg-primary);
+	color: var(--text-primary);
+	font-size: var(--font-body);
+	line-height: var(--lh-body);
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	line-height: var(--lh-heading);
+	font-family: var(--font-mono);
+}
+
+code,
+pre {
+	font-family: var(--font-mono);
+}
+
+::selection {
+	background: rgba(35, 134, 54, 0.35);
+	color: var(--text-primary);
+}
+
+/* Keyboard focus — WCAG AA */
+:focus-visible {
+	outline: var(--focus-ring);
+	outline-offset: 2px;
+}
+
+/* Terminal-flavored scrollbars */
+::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+
+::-webkit-scrollbar-track {
+	background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--border-hover);
+	border: 2px solid var(--bg-primary);
+	border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--text-muted);
+}
+
+/* Keyframes (from TOKENS.md) */
+@keyframes blink {
+	50% {
+		opacity: 0;
+	}
+}
+
+@keyframes fadeUp {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* Accessibility: reduced motion */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

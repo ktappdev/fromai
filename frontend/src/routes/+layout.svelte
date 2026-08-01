@@ -6,7 +6,9 @@
 	import { afterNavigate } from '$app/navigation';
 	import BadgeToast from '$lib/components/BadgeToast.svelte';
 	import LevelToast from '$lib/components/LevelToast.svelte';
+	import TerminalHeader from '$lib/components/TerminalHeader.svelte';
 	import { getBadgeDef, type BadgeDef } from '$lib/gamification.js';
+	import '../app.css';
 
 	let { children } = $props();
 
@@ -360,19 +362,9 @@
 		{/if}
 	</aside>
 	<main>
-		<div class="terminal-chrome">
-			<div class="terminal-titlebar">
-				<div class="terminal-dots">
-					<div class="dot red"></div>
-					<div class="dot yellow"></div>
-					<div class="dot green"></div>
-				</div>
-				<span class="terminal-title">fromai — zsh</span>
-			</div>
-			<div class="terminal-body">
-				{@render children()}
-			</div>
-		</div>
+		<TerminalHeader title="fromai" path={$page.url.pathname || '~'}>
+			{@render children()}
+		</TerminalHeader>
 	</main>
 
 	{#if currentToast}
@@ -405,13 +397,6 @@
 </div>
 
 <style>
-	:global(body) {
-		margin: 0;
-		font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Fira Code', 'JetBrains Mono', monospace;
-		background: #000;
-		color: #e2e8f0;
-	}
-
 	.app {
 		display: flex;
 		height: 100dvh;
@@ -426,8 +411,8 @@
 		left: 0;
 		right: 0;
 		height: 48px;
-		background: #000;
-		border-bottom: 1px solid #1a1a1a;
+		background: var(--bg-primary);
+		border-bottom: 1px solid var(--border-subtle);
 		z-index: 50;
 		align-items: center;
 		padding: 0 12px;
@@ -453,12 +438,12 @@
 		display: block;
 		width: 18px;
 		height: 2px;
-		background: #c9d1d9;
-		transition: background 0.15s;
+		background: var(--text-bright);
+		transition: background var(--t-std);
 	}
 
 	.hamburger:hover span {
-		background: #e2e8f0;
+		background: var(--text-primary);
 	}
 
 	.mobile-logo {
@@ -470,13 +455,13 @@
 	}
 
 	.mobile-logo-icon {
-		color: #238636;
+		color: var(--accent-green);
 		font-weight: 700;
 		font-size: 0.9rem;
 	}
 
 	.mobile-logo-text {
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-weight: 700;
 		font-size: 0.9rem;
 		letter-spacing: -0.3px;
@@ -485,8 +470,8 @@
 	.mobile-avatar {
 		width: 28px;
 		height: 28px;
-		background: #238636;
-		color: #000;
+		background: var(--accent-green);
+		color: var(--text-inverse);
 		font-size: 0.65rem;
 		font-weight: 700;
 		display: flex;
@@ -512,8 +497,8 @@
 	/* ── Sidebar ── */
 	.sidebar {
 		width: 260px;
-		background: #000;
-		border-right: 1px solid #1a1a1a;
+		background: var(--bg-primary);
+		border-right: 1px solid var(--border-subtle);
 		display: flex;
 		flex-direction: column;
 		overflow-y: auto;
@@ -535,11 +520,11 @@
 	}
 
 	.logo-icon {
-		color: #238636;
+		color: var(--accent-green);
 	}
 
 	.logo-text {
-		color: #e2e8f0;
+		color: var(--text-primary);
 	}
 
 	/* Loading */
@@ -548,21 +533,17 @@
 		align-items: center;
 		gap: 10px;
 		padding: 20px;
-		color: #8b949e;
+		color: var(--text-secondary);
 		font-size: 0.8rem;
 	}
 
 	.spinner {
 		width: 12px;
 		height: 12px;
-		border: 2px solid #1a1a1a;
-		border-top-color: #3fb950;
+		border: 2px solid var(--border-subtle);
+		border-top-color: var(--accent-green-dim);
 		border-radius: 50%;
 		animation: spin 0.8s linear infinite;
-	}
-
-	@keyframes spin {
-		to { transform: rotate(360deg); }
 	}
 
 	/* Auth section */
@@ -573,48 +554,51 @@
 
 	.auth-section::before {
 		content: '$ ';
-		color: #238636;
+		color: var(--accent-green);
 	}
 
 	.auth-title {
 		margin: 0 0 6px;
 		font-size: 0.9rem;
-		color: #e2e8f0;
+		color: var(--text-primary);
 		font-weight: 600;
 	}
 
 	.auth-sub {
 		margin: 0 0 18px;
 		font-size: 0.75rem;
-		color: #8b949e;
+		color: var(--text-secondary);
 		line-height: 1.5;
 	}
 
 	.btn-primary {
 		display: inline-block;
-		background: #238636;
-		color: #000;
+		background: var(--accent-green);
+		color: var(--text-inverse);
 		text-decoration: none;
 		padding: 6px 16px;
 		font-size: 0.8rem;
 		font-weight: 600;
-		transition: background 0.15s;
+		border-radius: var(--radius-default);
+		border: 1px solid var(--accent-green);
+		transition: background var(--t-std);
 	}
 
 	.btn-primary:hover {
-		background: #2ea043;
+		background: var(--accent-green-hover);
 	}
 
 	/* User section */
 	.user-section {
 		padding: 10px 14px;
 		margin: 0 10px 10px;
-		background: #0d1117;
-		border: 1px solid #1a1a1a;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-subtle);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 10px;
+		border-radius: var(--radius-default);
 	}
 
 	.user-row {
@@ -628,14 +612,15 @@
 	.avatar {
 		width: 28px;
 		height: 28px;
-		background: #238636;
-		color: #000;
+		background: var(--accent-green);
+		color: var(--text-inverse);
 		font-size: 0.65rem;
 		font-weight: 700;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
+		border-radius: 50%;
 	}
 
 	.user-meta {
@@ -647,7 +632,7 @@
 	.user-name {
 		font-size: 0.75rem;
 		font-weight: 600;
-		color: #e2e8f0;
+		color: var(--text-primary);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -655,7 +640,7 @@
 
 	.user-email {
 		font-size: 0.65rem;
-		color: #8b949e;
+		color: var(--text-secondary);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -664,18 +649,18 @@
 	.logout-btn {
 		background: transparent;
 		border: none;
-		color: #8b949e;
+		color: var(--text-secondary);
 		padding: 2px;
 		cursor: pointer;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		transition: color 0.15s;
+		transition: color var(--t-std);
 	}
 
 	.logout-btn:hover {
-		color: #da3633;
+		color: var(--accent-red-bg);
 	}
 
 	/* Nav section */
@@ -695,21 +680,21 @@
 
 	.nav-label {
 		font-size: 0.7rem;
-		color: #6e7681;
+		color: var(--text-muted);
 	}
 
 	.nav-label::before {
 		content: '$ ';
-		color: #238636;
+		color: var(--accent-green);
 	}
 
 	.new-link {
-		color: #3fb950;
+		color: var(--accent-green-dim);
 		text-decoration: none;
 		font-size: 0.75rem;
 		font-weight: 600;
 		padding: 2px 6px;
-		transition: background 0.15s;
+		transition: background var(--t-std);
 	}
 
 	.new-link:hover {
@@ -719,24 +704,24 @@
 	/* Empty state */
 	.empty-state {
 		padding: 24px 12px;
-		color: #8b949e;
+		color: var(--text-secondary);
 	}
 
 	.empty-state::before {
 		content: '$ ';
-		color: #238636;
+		color: var(--accent-green);
 	}
 
 	.empty-state p {
 		margin: 0 0 4px;
 		font-size: 0.8rem;
-		color: #c9d1d9;
+		color: var(--text-bright);
 		display: inline;
 	}
 
 	.empty-state span {
 		font-size: 0.7rem;
-		color: #6e7681;
+		color: var(--text-muted);
 	}
 
 	/* Task list */
@@ -755,15 +740,15 @@
 		justify-content: space-between;
 		gap: 10px;
 		padding: 8px 10px;
-		color: #c9d1d9;
+		color: var(--text-bright);
 		text-decoration: none;
-		transition: background 0.12s;
+		transition: background var(--t-fast);
 		position: relative;
 	}
 
 	.task-list li a::before {
 		content: '> ';
-		color: #6e7681;
+		color: var(--text-muted);
 		font-size: 0.7rem;
 		flex-shrink: 0;
 	}
@@ -773,17 +758,17 @@
 	}
 
 	.task-list li a:hover::before {
-		color: #3fb950;
+		color: var(--accent-green-dim);
 	}
 
 	.task-list li.active a {
 		background: rgba(35, 134, 54, 0.1);
-		color: #3fb950;
+		color: var(--accent-green-dim);
 	}
 
 	.task-list li.active a::before {
 		content: '> ';
-		color: #238636;
+		color: var(--accent-green);
 	}
 
 	.task-info {
@@ -803,24 +788,25 @@
 
 	.task-time {
 		font-size: 0.65rem;
-		color: #6e7681;
+		color: var(--text-muted);
 	}
 
 	.task-lang {
 		font-size: 0.6rem;
-		color: #6e7681;
+		color: var(--text-muted);
 		text-transform: lowercase;
 	}
 
 	.task-status {
 		width: 6px;
 		height: 6px;
-		background: #d29922;
+		background: var(--accent-amber);
 		flex-shrink: 0;
+		border-radius: 1px;
 	}
 
 	.task-status.completed {
-		background: #238636;
+		background: var(--accent-green);
 	}
 
 	/* ── Terminal Main Window ── */
@@ -829,61 +815,14 @@
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;
-		background: #000;
-	}
-
-	.terminal-chrome {
-		flex: 1;
-		overflow: hidden;
-		display: flex;
-		flex-direction: column;
-		border-left: 1px solid #1a1a1a;
-	}
-
-	.terminal-titlebar {
-		flex-shrink: 0;
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		padding: 8px 14px;
-		background: #0d1117;
-		border-bottom: 1px solid #1a1a1a;
-	}
-
-	.terminal-dots {
-		display: flex;
-		gap: 6px;
-		flex-shrink: 0;
-	}
-
-	.dot {
-		width: 10px;
-		height: 10px;
-		border-radius: 50%;
-	}
-
-	.dot.red { background: #ff5f56; }
-	.dot.yellow { background: #ffbd2e; }
-	.dot.green { background: #27c93f; }
-
-	.terminal-title {
-		flex: 1;
-		text-align: center;
-		font-size: 0.7rem;
-		color: #8b949e;
-		padding-right: 40px;
-	}
-
-	.terminal-body {
-		flex: 1;
-		overflow-y: auto;
+		background: var(--bg-primary);
 	}
 
 	/* Sidebar footer */
 	.sidebar-footer {
 		margin-top: auto;
 		padding: 10px 6px 6px;
-		border-top: 1px solid #1a1a1a;
+		border-top: 1px solid var(--border-subtle);
 	}
 
 	.settings-link {
@@ -891,14 +830,14 @@
 		align-items: center;
 		gap: 8px;
 		padding: 6px 10px;
-		color: #8b949e;
+		color: var(--text-secondary);
 		text-decoration: none;
 		font-size: 0.7rem;
-		transition: color 0.12s;
+		transition: color var(--t-fast);
 	}
 
 	.settings-link:hover {
-		color: #c9d1d9;
+		color: var(--text-bright);
 	}
 
 	.settings-icon {
@@ -913,8 +852,8 @@
 		left: 0;
 		right: 0;
 		height: 56px;
-		background: #000;
-		border-top: 1px solid #1a1a1a;
+		background: var(--bg-primary);
+		border-top: 1px solid var(--border-subtle);
 		z-index: 50;
 		justify-content: space-around;
 		align-items: center;
@@ -927,22 +866,22 @@
 		align-items: center;
 		justify-content: center;
 		gap: 2px;
-		color: #8b949e;
+		color: var(--text-secondary);
 		text-decoration: none;
 		min-width: 44px;
 		height: 44px;
 		padding: 4px 8px;
 		border-top: 2px solid transparent;
-		transition: color 0.15s;
+		transition: color var(--t-std);
 	}
 
 	.mobile-nav a:hover {
-		color: #c9d1d9;
+		color: var(--text-bright);
 	}
 
 	.mobile-nav a.active {
-		color: #238636;
-		border-top-color: #238636;
+		color: var(--accent-green);
+		border-top-color: var(--accent-green);
 	}
 
 	.nav-icon {

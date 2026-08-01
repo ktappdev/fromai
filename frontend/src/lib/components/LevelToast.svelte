@@ -33,8 +33,8 @@
 <style>
 	.toast-container {
 		position: fixed;
-		bottom: 24px;
-		right: 24px;
+		bottom: 80px;
+		right: 20px;
 		z-index: 9999;
 		cursor: pointer;
 		animation: slideIn 0.3s ease-out;
@@ -54,6 +54,7 @@
 	.toast {
 		background: #0d1117;
 		border: 1px solid #238636;
+		border-left: 3px solid #238636;
 		border-radius: 4px;
 		padding: 14px 16px;
 		display: flex;
@@ -67,7 +68,7 @@
 
 	@media (max-width: 400px) {
 		.toast-container {
-			bottom: 12px;
+			bottom: 68px;
 			right: 12px;
 			left: 12px;
 		}

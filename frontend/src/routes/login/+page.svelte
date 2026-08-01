@@ -73,11 +73,13 @@
 
 	.auth-card {
 		background: #000;
-		border: 1px solid #1a1a1a;
+		border: 1px solid #30363d;
+		border-left: 3px solid #238636;
 		padding: 32px;
 		width: 100%;
 		max-width: 420px;
 		position: relative;
+		border-radius: 4px;
 	}
 
 	.auth-card::before {
@@ -105,6 +107,7 @@
 		border-left: 2px solid #da3633;
 		margin-bottom: 16px;
 		font-size: 0.8rem;
+		border-radius: 3px;
 	}
 
 	.field {
@@ -126,13 +129,14 @@
 	.field input {
 		width: 100%;
 		padding: 8px 10px;
-		border: 1px solid #1a1a1a;
+		border: 1px solid #30363d;
 		background: #0d1117;
 		color: #e2e8f0;
 		font-family: inherit;
 		font-size: 0.85rem;
 		box-sizing: border-box;
 		outline: none;
+		border-radius: 3px;
 		transition: border-color 0.15s;
 	}
 
@@ -151,6 +155,8 @@
 		cursor: pointer;
 		margin-top: 4px;
 		font-family: inherit;
+		border-radius: 4px;
+		transition: background 0.15s;
 	}
 
 	button[type='submit']:hover:not(:disabled) {

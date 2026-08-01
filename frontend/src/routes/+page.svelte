@@ -304,7 +304,11 @@
 		font-size: 0.85rem;
 		text-decoration: none;
 		font-weight: 500;
-		transition: background 0.15s;
+		transition: background 0.15s, border-color 0.15s;
+		border-radius: 4px;
+		border: 1px solid transparent;
+		font-family: inherit;
+		cursor: pointer;
 	}
 
 	.btn.primary {
@@ -319,7 +323,7 @@
 	.btn.ghost {
 		background: transparent;
 		color: #c9d1d9;
-		border: 1px solid #1a1a1a;
+		border: 1px solid #30363d;
 	}
 
 	.btn.ghost:hover {
@@ -355,8 +359,9 @@
 	.streak-banner {
 		background: rgba(35, 134, 54, 0.1);
 		border: 1px solid rgba(35, 134, 54, 0.3);
+		border-left: 3px solid #238636;
 		padding: 12px 16px;
-		border-radius: 6px;
+		border-radius: 4px;
 		margin: 24px 0;
 		display: flex;
 		align-items: center;
@@ -381,7 +386,8 @@
 	.challenge-card {
 		background: #0d1117;
 		border: 1px solid #30363d;
-		border-radius: 8px;
+		border-left: 3px solid #58a6ff;
+		border-radius: 4px;
 		padding: 20px;
 		margin: 24px 0;
 	}
@@ -494,7 +500,7 @@
 	.badge-preview {
 		background: #0d1117;
 		border: 1px solid #30363d;
-		border-radius: 8px;
+		border-radius: 6px;
 		padding: 20px;
 		margin: 24px 0;
 	}
@@ -521,7 +527,7 @@
 		background: #161b22;
 		border: 1px solid #30363d;
 		padding: 12px;
-		border-radius: 6px;
+		border-radius: 4px;
 		display: flex;
 		flex-direction: column;
 		align-items: center;

@@ -301,11 +301,11 @@
 	.info-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
 	.info-header h2 { margin: 0; font-size: 0.9rem; color: #e2e8f0; font-weight: 600; }
 	.info-header h2::before { content: '$ cat '; color: #238636; font-weight: 400; }
-	.status-badge { font-size: 0.65rem; padding: 2px 8px; background: #1a1a1a; color: #8b949e; text-transform: uppercase; font-weight: 600; }
+	.status-badge { font-size: 0.65rem; padding: 2px 8px; background: #1a1a1a; color: #8b949e; text-transform: uppercase; font-weight: 600; border-radius: 3px; letter-spacing: 0.5px; }
 	.status-badge.completed { background: rgba(35, 134, 54, 0.15); color: #3fb950; }
 	.meta { display: flex; gap: 16px; font-size: 0.7rem; color: #8b949e; margin-bottom: 12px; }
-	.meta code { background: #000; padding: 1px 5px; color: #58a6ff; font-family: inherit; }
-	.grade { background: #000; border: 1px solid #1a1a1a; padding: 8px 12px; margin-bottom: 12px; font-size: 0.8rem; }
+	.meta code { background: #000; padding: 1px 5px; color: #58a6ff; font-family: inherit; border-radius: 2px; }
+	.grade { background: #000; border: 1px solid #1a1a1a; padding: 8px 12px; margin-bottom: 12px; font-size: 0.8rem; border-radius: 3px; }
 	.grade::before { content: '$ grade\A'; color: #238636; white-space: pre; }
 	.grade p { margin: 6px 0 0; color: #8b949e; white-space: pre-wrap; line-height: 1.5; }
 	.actions { display: flex; align-items: center; gap: 8px; }
@@ -330,13 +330,13 @@
 	.no-changes-hint { font-size: 0.7rem; color: #d29922; }
 	.editor-wrapper { flex: 1; overflow: hidden; position: relative; border-top: 1px solid #1a1a1a; }
 	.monaco-container { position: absolute; inset: 0; }
-	.view-context-btn { background: transparent; color: #58a6ff; border: 1px solid #1a1a1a; padding: 4px 12px; font-size: 0.75rem; font-family: inherit; cursor: pointer; text-align: left; margin-bottom: 12px; }
+	.view-context-btn { background: transparent; color: #58a6ff; border: 1px solid #1a1a1a; padding: 4px 12px; font-size: 0.75rem; font-family: inherit; cursor: pointer; text-align: left; margin-bottom: 12px; border-radius: 3px; }
 	.view-context-btn:hover { background: rgba(88, 166, 255, 0.1); border-color: #58a6ff; }
 	.view-context-btn .prompt { color: #238636; margin-right: 6px; }
 
 	@media (max-width: 767px) {
 		.task-view {
-			height: 100dvh;
+			height: 100%;
 		}
 
 		.info-panel {

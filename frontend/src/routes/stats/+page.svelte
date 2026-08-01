@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { pb } from '$lib/pocketbase.js';
 	import { BADGE_CATALOG } from '$lib/gamification.js';
+	import StatCard from '$lib/components/StatCard.svelte';
+	import ProgressBar from '$lib/components/ProgressBar.svelte';
+	import EmptyState from '$lib/components/EmptyState.svelte';
 	import { onMount } from 'svelte';
 
 	let tasks = $state<any[]>([]);
@@ -28,6 +31,7 @@
 	const xpForNext = $derived(level * 500);
 	const xpPct = $derived(Math.min(100, ((xp % 500) / 500) * 100));
 	const levelTitle = $derived(level === 1 ? 'Novice' : level === 2 ? 'Apprentice' : level === 3 ? 'Adept' : level === 4 ? 'Expert' : 'Master');
+	const streakMeta = $derived(lastActive ? `Last active: ${formatDate(lastActive)}` : '');
 
 	const heatmapWeeks = $derived(() => {
 		const dateCounts: Record<string, number> = {};
@@ -69,58 +73,44 @@
 	});
 	const recentTasks = $derived(() => [...completedTasks].sort((a, b) => new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime()).slice(0, 5));
 	const gradeColor = (g: string): string => ({ A: '#3fb950', B: '#58a6ff', C: '#d29922', D: '#f0883e', F: '#f85149' }[g] ?? '#8b949e');
-	const formatDate = (d: string): string => {
+	function formatDate(d: string): string {
 		if (!d) return '';
 		const diff = Math.floor((Date.now() - new Date(d).getTime()) / (1000 * 60 * 60 * 24));
 		if (diff === 0) return 'today'; if (diff === 1) return 'yesterday';
 		if (diff < 7) return `${diff}d ago`;
 		return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-	};
+	}
 </script>
 
 <div class="stats-page">
-	<h1>$ Stats</h1>
+	<h1>Stats</h1>
 	{#if loading}<p class="loading">Loading...</p>
 	{:else if error}<p class="error">{error}</p>
 	{:else}
 		<div class="summary-row">
-			<div class="stat-card">
-				<span class="stat-icon">🔥</span>
-				<span class="stat-value">{currentStreak}</span>
-				<span class="stat-label">day streak</span>
-				{#if lastActive}<span class="stat-meta">Last active: {formatDate(lastActive)}</span>{/if}
-			</div>
-			<div class="stat-card level-card">
-				<span class="stat-icon">⬆</span>
-				<span class="stat-value">{level}</span>
-				<span class="stat-label">{levelTitle}</span>
-				<div class="xp-bar"><div class="xp-fill" style="width:{xpPct}%"></div></div>
+			<StatCard icon="🔥" value={currentStreak} label="day streak" meta={streakMeta} />
+			<StatCard icon="⬆" value={level} label={levelTitle}>
+				<ProgressBar value={xpPct} size="sm" />
 				<span class="stat-meta">{xp} / {xpForNext} XP</span>
 				<a class="xp-link" href="/how-it-works" title="100 XP/task, 50 XP/badge, 25 XP A-grade bonus. Level up every 500 XP.">How XP works →</a>
-			</div>
-			<div class="stat-card">
-				<span class="stat-icon">✓</span>
-				<span class="stat-value">{totalCompleted}</span>
-				<span class="stat-label">completed</span>
-			</div>
-			<div class="stat-card">
-				<span class="stat-icon">🏆</span>
-				<span class="stat-value">{earnedBadgeCount} / {BADGE_CATALOG.length}</span>
-				<span class="stat-label">earned</span>
+			</StatCard>
+			<StatCard icon="✓" value={totalCompleted} label="completed" />
+			<StatCard icon="🏆" value={`${earnedBadgeCount} / ${BADGE_CATALOG.length}`} label="earned">
 				{#if newlyEarned.length > 0}<span class="new-badge">New!</span>{/if}
-			</div>
+			</StatCard>
 		</div>
 
 		{#if totalCompleted === 0}
-			<div class="hero">
-				<span class="hero-icon">🎯</span>
-				<p class="hero-title">No tasks completed yet</p>
-				<p class="hero-desc">Complete your first task to start tracking progress — streaks, grades, and badges await.</p>
-				<a class="hero-cta" href="/">View your tasks</a>
-			</div>
+			<EmptyState
+				icon="🎯"
+				title="No tasks completed yet"
+				description="Complete your first task to start tracking progress — streaks, grades, and badges await."
+				ctaHref="/"
+				ctaText="View your tasks"
+			/>
 		{:else}
 			<section class="card">
-				<h2>$ Activity</h2>
+				<h2>Activity</h2>
 				{#if tasks.filter(t => t.status === 'completed').length === 0}
 					<p class="empty">No completed tasks yet</p>
 				{:else}
@@ -150,7 +140,7 @@
 			</section>
 
 			<section class="card">
-				<h2>$ Grades</h2>
+				<h2>Grades</h2>
 				{#if completedTasks.length === 0}
 					<p class="empty">No graded tasks yet</p>
 				{:else}
@@ -171,7 +161,7 @@
 			</section>
 
 			<section class="card">
-				<h2>$ Languages</h2>
+				<h2>Languages</h2>
 				{#if languageBreakdown().length === 0}
 					<p class="empty">No languages yet</p>
 				{:else}
@@ -184,7 +174,7 @@
 			</section>
 
 			<section class="card">
-				<h2>$ Recent</h2>
+				<h2>Recent</h2>
 				{#if recentTasks.length === 0}
 					<p class="empty">No completed tasks yet</p>
 				{:else}
@@ -204,66 +194,73 @@
 </div>
 
 <style>
-	.stats-page{max-width:800px;margin:24px 32px;font-family:'SF Mono',Monaco,monospace}
-	@media(max-width:767px){.stats-page{margin:16px}}
-	h1{color:#238636;font-size:1.1rem;margin:0 0 24px}
-	h2{color:#238636;font-size:0.85rem;margin:0 0 12px}
-	.loading,.empty,.error{font-size:0.8rem;margin:0}
-	.loading,.empty{color:#8b949e}
-	.error{color:#f85149}
-	.summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
-	.stat-card{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:4px;transition:border-color 0.15s ease}
-	.stat-card:hover{border-color:#238636}
-	.stat-icon{font-size:1.5rem;line-height:1}
-	.stat-value{font-size:1.1rem;color:#e2e8f0;font-weight:700}
-	.stat-label{font-size:0.7rem;color:#8b949e}
-	.stat-meta{font-size:0.65rem;color:#58a6ff}
-	.new-badge{display:inline-block;background:#238636;color:#000;font-size:0.6rem;font-weight:700;padding:2px 6px;border-radius:4px;width:fit-content}
-	.xp-bar{height:4px;background:#21262d;border-radius:2px;overflow:hidden;margin:2px 0}
-	.xp-fill{height:100%;background:#238636;border-radius:2px;transition:width 0.4s ease}
-	.xp-link{font-size:0.65rem;color:#58a6ff;text-decoration:none}
-	.xp-link:hover{text-decoration:underline}
-	.card{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:18px 20px;margin-bottom:16px;transition:border-color 0.15s ease}
-	.card:hover{border-color:#238636}
-	.hero{background:#0d1117;border:1px dashed #30363d;border-radius:12px;padding:32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-bottom:16px;animation:fadeUp 0.3s ease both}
-	.hero-icon{font-size:2rem}
-	.hero-title{font-size:1rem;color:#e2e8f0;font-weight:700;margin:0}
-	.hero-desc{font-size:0.8rem;color:#8b949e;margin:0;line-height:1.5}
-	.hero-cta{display:inline-flex;align-items:center;background:#238636;color:#000;padding:8px 20px;border-radius:6px;font-size:0.85rem;font-weight:700;text-decoration:none;margin-top:8px;transition:background 0.15s ease;min-height:44px}
-	.hero-cta:hover{background:#3fb950}
-	@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-	.heatmap{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
-	.heatmap-labels{display:flex;flex-direction:column;justify-content:flex-start;gap:2px;padding-top:0;flex-shrink:0}
-	.heatmap-labels span{font-size:0.55rem;color:#8b949e;line-height:10px;height:10px;display:flex;align-items:center}
-	.heatmap-grid{display:flex;gap:2px}
-	.heatmap-week{display:flex;flex-direction:column;gap:2px}
-	.heatmap-cell{width:10px;height:10px;border-radius:1px}
-	.heatmap-cell.level-0{background:#161b22}.heatmap-cell.level-1{background:#0e4429}.heatmap-cell.level-2{background:#006d32}.heatmap-cell.level-3{background:#26a641}
-	.heatmap-legend{display:flex;align-items:center;gap:4px;margin-top:8px;justify-content:flex-end}
-	.legend-label{font-size:0.6rem;color:#8b949e}
-	.legend-cell{width:10px;height:10px;border-radius:1px;display:inline-block}
-	.legend-cell.level-0{background:#161b22;border:1px solid #21262d}.legend-cell.level-1{background:#0e4429}.legend-cell.level-2{background:#006d32}.legend-cell.level-3{background:#26a641}
-	.grade-summary{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #21262d}
-	.gs-label{font-size:0.75rem;color:#8b949e}
-	.gs-value{font-size:1.1rem;color:#e2e8f0;font-weight:700}
-	.grade-bars{margin-top:8px}
-	.grade-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-	.grade-label{font-size:0.75rem;font-weight:600;width:12px;flex-shrink:0}
-	.bar-text{font-size:0.75rem;color:#58a6ff;flex:1}
-	.grade-count{font-size:0.75rem;color:#e2e8f0;width:20px;text-align:right;flex-shrink:0}
-	.lang-pills{display:flex;flex-wrap:wrap;gap:8px}
-	.pill{display:inline-flex;align-items:center;gap:6px;background:#161b22;border:1px solid #30363d;border-radius:20px;padding:4px 12px 4px 10px;font-size:0.75rem;transition:border-color 0.15s ease}
-	.pill:hover{border-color:#58a6ff}
-	.pill-name{color:#e2e8f0}
-	.pill-count{background:#238636;color:#000;font-size:0.65rem;font-weight:700;padding:1px 6px;border-radius:10px}
-	.task-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-	.task-row:last-child{margin-bottom:0}
-	.task-title{flex:1;font-size:0.75rem;color:#e2e8f0;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color 0.15s ease;min-height:44px;display:flex;align-items:center}
-	.task-title:hover{color:#58a6ff;text-decoration:underline}
-	.task-date{font-size:0.65rem;color:#8b949e;flex-shrink:0}
-	.task-grade-badge{font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:10px;flex-shrink:0;min-width:24px;text-align:center}
-	.back-link{margin-top:24px}
-	.back-link a{font-size:0.75rem;color:#58a6ff;text-decoration:none;display:inline-flex;align-items:center;padding:12px 8px;margin:-12px -8px;min-height:44px}
-	.back-link a:hover{text-decoration:underline}
-	@media(max-width:767px){.summary-row{grid-template-columns:repeat(2,1fr)}}
+	.stats-page { max-width: 800px; margin: 24px 32px; }
+	@media (max-width: 767px) { .stats-page { margin: 16px; } }
+
+	h1 { color: var(--accent-green); font-size: 1.1rem; margin: 0 0 24px; }
+	h1::before { content: '$ '; }
+	h2 { color: var(--accent-green); font-size: 0.85rem; margin: 0 0 12px; }
+	h2::before { content: '$ '; font-weight: 400; }
+
+	.loading, .empty, .error { font-size: 0.8rem; margin: 0; }
+	.loading, .empty { color: var(--text-secondary); }
+	.error { color: var(--accent-red); }
+
+	.summary-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+
+	.stat-meta { font-size: 0.65rem; color: var(--accent-blue); }
+	.new-badge { display: inline-block; background: var(--accent-green); color: var(--text-inverse); font-size: 0.6rem; font-weight: 700; padding: 2px 6px; border-radius: var(--radius-default); width: fit-content; }
+	.xp-link { font-size: 0.65rem; color: var(--accent-blue); text-decoration: none; }
+	.xp-link:hover { text-decoration: underline; }
+
+	.card { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-default); padding: 18px 20px; margin-bottom: 16px; transition: border-color var(--t-std); }
+	.card:hover { border-color: var(--accent-green); }
+
+	.heatmap { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+	.heatmap-labels { display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; padding-top: 0; flex-shrink: 0; }
+	.heatmap-labels span { font-size: 0.55rem; color: var(--text-secondary); line-height: 10px; height: 10px; display: flex; align-items: center; }
+	.heatmap-grid { display: flex; gap: 2px; }
+	.heatmap-week { display: flex; flex-direction: column; gap: 2px; }
+	.heatmap-cell { width: 10px; height: 10px; border-radius: 1px; }
+	.heatmap-cell.level-0 { background: var(--bg-elevated); }
+	.heatmap-cell.level-1 { background: #0e4429; }
+	.heatmap-cell.level-2 { background: #006d32; }
+	.heatmap-cell.level-3 { background: #26a641; }
+	.heatmap-legend { display: flex; align-items: center; gap: 4px; margin-top: 8px; justify-content: flex-end; }
+	.legend-label { font-size: 0.6rem; color: var(--text-secondary); }
+	.legend-cell { width: 10px; height: 10px; border-radius: 1px; display: inline-block; }
+	.legend-cell.level-0 { background: var(--bg-elevated); border: 1px solid #21262d; }
+	.legend-cell.level-1 { background: #0e4429; }
+	.legend-cell.level-2 { background: #006d32; }
+	.legend-cell.level-3 { background: #26a641; }
+
+	.grade-summary { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #21262d; }
+	.gs-label { font-size: 0.75rem; color: var(--text-secondary); }
+	.gs-value { font-size: 1.1rem; color: var(--text-primary); font-weight: 700; }
+	.grade-bars { margin-top: 8px; }
+	.grade-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+	.grade-label { font-size: 0.75rem; font-weight: 600; width: 12px; flex-shrink: 0; }
+	.bar-text { font-size: 0.75rem; color: var(--accent-blue); flex: 1; letter-spacing: 1px; }
+	.grade-count { font-size: 0.75rem; color: var(--text-primary); width: 20px; text-align: right; flex-shrink: 0; }
+
+	.lang-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+	.pill { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: 20px; padding: 4px 12px 4px 10px; font-size: 0.75rem; transition: border-color var(--t-std); }
+	.pill:hover { border-color: var(--accent-blue); }
+	.pill-name { color: var(--text-primary); }
+	.pill-count { background: var(--accent-green); color: var(--text-inverse); font-size: 0.65rem; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
+
+	.task-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+	.task-row:last-child { margin-bottom: 0; }
+	.task-title { flex: 1; font-size: 0.75rem; color: var(--text-primary); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color var(--t-std); min-height: 44px; display: flex; align-items: center; }
+	.task-title:hover { color: var(--accent-blue); text-decoration: underline; }
+	.task-date { font-size: 0.65rem; color: var(--text-secondary); flex-shrink: 0; }
+	.task-grade-badge { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 3px; flex-shrink: 0; min-width: 24px; text-align: center; }
+
+	.back-link { margin-top: 24px; }
+	.back-link a { font-size: 0.75rem; color: var(--accent-blue); text-decoration: none; display: inline-flex; align-items: center; padding: 12px 8px; margin: -12px -8px; min-height: 44px; }
+	.back-link a:hover { text-decoration: underline; }
+
+	@media (max-width: 767px) {
+		.summary-row { grid-template-columns: repeat(2, 1fr); }
+	}
 </style>

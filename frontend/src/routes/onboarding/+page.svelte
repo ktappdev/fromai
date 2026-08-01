@@ -59,7 +59,7 @@
 
 <div class="onboarding">
 	<div class="card">
-		<h2>$ Choose your starting level</h2>
+		<h2>Choose your starting level</h2>
 		<p class="subtitle">
 			This helps AI agents scope tasks to your skill. You can change it anytime in Settings.
 		</p>
@@ -105,10 +105,12 @@
 	.card {
 		position: relative;
 		background: #0d1117;
-		border: 1px solid #1a1a1a;
+		border: 1px solid #30363d;
+		border-left: 3px solid #238636;
 		padding: 32px;
 		width: 100%;
 		max-width: 520px;
+		border-radius: 4px;
 	}
 
 	.card::before {
@@ -120,6 +122,7 @@
 		padding: 0 6px;
 		font-size: 0.7rem;
 		color: #238636;
+		font-family: 'SF Mono', monospace;
 	}
 
 	h2 {
@@ -152,7 +155,7 @@
 		background: #0d1117;
 		border: 1px solid #30363d;
 		border-left: 3px solid transparent;
-		border-radius: 8px;
+		border-radius: 4px;
 		padding: 14px;
 		cursor: pointer;
 		font-family: inherit;
@@ -162,7 +165,7 @@
 	}
 
 	.option:hover {
-		border-color: #238636;
+		border-color: #484f58;
 		background: #161b22;
 	}
 
@@ -202,7 +205,7 @@
 		background: #238636;
 		color: #000;
 		border: none;
-		border-radius: 8px;
+		border-radius: 4px;
 		padding: 8px;
 		font-size: 0.85rem;
 		font-weight: 600;
@@ -232,7 +235,7 @@
 		background: transparent;
 		color: #8b949e;
 		border: 1px solid #30363d;
-		border-radius: 8px;
+		border-radius: 4px;
 		padding: 8px;
 		font-size: 0.8rem;
 		cursor: pointer;
